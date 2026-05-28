@@ -1,0 +1,92 @@
+<script setup lang="ts">
+type Size = 'sm' | 'md' | 'lg' | 'xl'
+
+interface Props {
+  modelValue: boolean
+  title?: string
+  size?: Size
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  size: 'md',
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+}>()
+
+const sizeClasses: Record<Size, string> = {
+  sm: 'max-w-sm',
+  md: 'max-w-md',
+  lg: 'max-w-lg',
+  xl: 'max-w-xl',
+}
+
+function close() {
+  emit('update:modelValue', false)
+}
+</script>
+
+<template>
+  <Teleport to="body">
+    <Transition name="modal">
+      <div
+        v-if="props.modelValue"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+        @click.self="close"
+      >
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+
+        <!-- Panel -->
+        <div
+          role="dialog"
+          aria-modal="true"
+          :aria-labelledby="props.title ? 'modal-title' : undefined"
+          :class="['relative w-full rounded-2xl bg-surface shadow-xl', sizeClasses[props.size]]"
+        >
+          <!-- Header -->
+          <div
+            v-if="props.title || $slots.header"
+            class="flex items-center justify-between border-b border-border p-6"
+          >
+            <slot name="header">
+              <h2 id="modal-title" class="text-heading-md text-content">{{ props.title }}</h2>
+            </slot>
+            <button
+              class="text-content-muted transition-colors hover:text-content"
+              aria-label="Cerrar modal"
+              @click="close"
+            >
+              <span class="i-lucide-x h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <!-- Body -->
+          <div class="p-6">
+            <slot />
+          </div>
+
+          <!-- Footer -->
+          <div
+            v-if="$slots.footer"
+            class="flex justify-end gap-3 border-t border-border p-6"
+          >
+            <slot name="footer" />
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
+</template>
+
+<style scoped>
+.modal-enter-active,
+.modal-leave-active {
+  transition: opacity 0.2s ease;
+}
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+</style>
