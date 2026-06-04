@@ -5,31 +5,31 @@ export const router = createRouter({
   routes: [
     {
       path: '/',
-      component: () => import('@/layouts/DefaultLayout.vue'),
+      component: () => import('@/shared/layouts/DefaultLayout.vue'),
       children: [
         {
           path: '',
           name: 'home',
-          component: () => import('@/pages/HomePage.vue'),
+          component: () => import('@/features/dashboard/HomePage.vue'),
           meta: { requiresAuth: true },
         },
       ],
     },
     {
       path: '/login',
-      component: () => import('@/layouts/AuthLayout.vue'),
+      component: () => import('@/features/auth/AuthLayout.vue'),
       children: [
         {
           path: '',
           name: 'login',
-          component: () => import('@/pages/LoginPage.vue'),
+          component: () => import('@/features/auth/LoginPage.vue'),
         },
       ],
     },
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
-      component: () => import('@/pages/NotFoundPage.vue'),
+      component: () => import('@/shared/NotFoundPage.vue'),
     },
   ],
 })

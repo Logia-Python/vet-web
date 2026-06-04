@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { formatDate } from '@/utils/formatDate'
+import { formatDate } from '@/shared/utils/formatDate'
 
 describe('formatDate', () => {
   it('formatea una fecha ISO válida', () => {

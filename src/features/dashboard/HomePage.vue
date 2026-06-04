@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BaseCard from '@/components/ui/BaseCard.vue'
+import BaseCard from '@/shared/components/ui/BaseCard.vue'
 </script>
 
 <template>

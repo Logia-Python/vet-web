@@ -41,24 +41,37 @@
 
 ```
 src/
-├── assets/                  # Imágenes, fuentes, íconos estáticos
-├── components/
-│   ├── ui/                  # Componentes base reutilizables (Button, Card, Modal…)
-│   └── [feature]/           # Componentes específicos de una feature
-├── composables/             # Lógica reutilizable (useAuth, useModal, etc.)
-├── layouts/                 # Layouts de página (DefaultLayout, AuthLayout…)
-├── pages/                   # Vistas mapeadas a rutas
+├── assets/                       # Imágenes, fuentes, íconos estáticos
+├── features/
+│   ├── auth/                     # Feature de autenticación
+│   │   ├── components/           # Componentes exclusivos de auth
+│   │   ├── AuthLayout.vue
+│   │   ├── LoginPage.vue
+│   │   ├── store.ts              # useAuthStore
+│   │   └── types.ts              # User, UserRole
+│   └── [feature]/                # Cada dominio como carpeta propia
+│       ├── components/
+│       ├── [Feature]Page.vue
+│       ├── store.ts
+│       └── types.ts
+├── shared/
+│   ├── components/
+│   │   └── ui/                   # Componentes base reutilizables (Button, Card, Modal…)
+│   ├── composables/              # Lógica reutilizable (useModal, etc.)
+│   ├── layouts/                  # Layouts transversales (DefaultLayout)
+│   ├── types/                    # Tipos globales (router meta, etc.)
+│   ├── utils/                    # Funciones helper puras
+│   └── NotFoundPage.vue
 ├── router/
 │   └── index.ts
-├── stores/                  # Stores de Pinia
-├── types/                   # Tipos e interfaces globales
-├── utils/                   # Funciones helper puras
+├── App.vue
 └── main.ts
 ```
 
 **Reglas:**
-- Un archivo = una responsabilidad. No mezclar lógica de negocio con presentación.
-- Los componentes de `ui/` no deben importar desde stores ni hacer llamadas a APIs.
+- Cada feature es autónoma: sus páginas, store, tipos y componentes propios viven juntos.
+- `shared/` solo contiene código que usan dos o más features distintas.
+- Los componentes de `shared/components/ui/` no deben importar desde stores ni hacer llamadas a APIs.
 - Las páginas orquestan; los componentes presentan.
 
 ---
@@ -530,9 +543,9 @@ import { ref, computed } from 'vue'
 import { useRouter }     from 'vue-router'
 
 // 2. Imports internos (stores, composables, componentes, tipos)
-import { useUserStore } from '@/stores/useUserStore'
-import BaseButton       from '@/components/ui/BaseButton.vue'
-import type { User }    from '@/types/user'
+import { useUserStore } from '@/features/user/store'
+import BaseButton       from '@/shared/components/ui/BaseButton.vue'
+import type { User }    from '@/features/user/types'
 
 // 3. Props y emits
 interface Props {
@@ -609,7 +622,7 @@ async function handleSave() {
 ### Tipos globales en `src/types/`
 
 ```ts
-// src/types/user.ts
+// src/features/user/types.ts
 export interface User {
   id:        string
   name:      string
@@ -642,10 +655,10 @@ type AsyncState<T> =
 ## 8. Estado Global (Pinia)
 
 ```ts
-// src/stores/useUserStore.ts
+// src/features/user/store.ts
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { User } from '@/types/user'
+import type { User } from './types'
 
 export const useUserStore = defineStore('user', () => {
   // State

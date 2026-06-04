@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-import BaseButton from '@/components/ui/BaseButton.vue'
-import BaseCard from '@/components/ui/BaseCard.vue'
-import BaseInput from '@/components/ui/BaseInput.vue'
+import BaseButton from '@/shared/components/ui/BaseButton.vue'
+import BaseCard from '@/shared/components/ui/BaseCard.vue'
+import BaseInput from '@/shared/components/ui/BaseInput.vue'
 
 const email = ref('')
 const password = ref('')
