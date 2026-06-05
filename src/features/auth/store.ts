@@ -13,13 +13,17 @@ export const useAuthStore = defineStore('auth', () => {
   const isAdmin = computed(() => currentUser.value?.role === 'admin')
 
   // Actions
-  async function login(_email: string, _password: string): Promise<void> {
+  async function login(email: string, _password: string): Promise<void> {
     isLoading.value = true
-    try {
-      // TODO: llamada a la API de autenticación
-    } finally {
-      isLoading.value = false
+    await new Promise<void>((resolve) => setTimeout(resolve, 600))
+    currentUser.value = {
+      id: 'usr-001',
+      name: 'Dr. Martínez',
+      email,
+      role: 'vet',
+      createdAt: '2024-01-15T00:00:00.000Z',
     }
+    isLoading.value = false
   }
 
   function logout(): void {

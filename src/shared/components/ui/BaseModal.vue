@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/components/ui/AppIcon.vue'
+
 type Size = 'sm' | 'md' | 'lg' | 'xl'
 
 interface Props {
@@ -58,7 +60,7 @@ function close() {
               aria-label="Cerrar modal"
               @click="close"
             >
-              <span class="i-lucide-x h-5 w-5" aria-hidden="true" />
+              <AppIcon name="x" size="md" />
             </button>
           </div>
 

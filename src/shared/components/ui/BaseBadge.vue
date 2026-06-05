@@ -8,11 +8,11 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), { variant: 'default' })
 
 const classes: Record<Variant, string> = {
-  default: 'bg-surface-subtle text-content-muted',
-  success: 'bg-green-50 text-green-700',
+  default: 'bg-zinc-100 text-zinc-600',
+  success: 'bg-emerald-50 text-emerald-700',
   warning: 'bg-amber-50 text-amber-700',
-  error: 'bg-red-50 text-feedback-error',
-  info: 'bg-blue-50 text-primary-600',
+  error:   'bg-red-50 text-feedback-error',
+  info:    'bg-blue-50 text-blue-700',
 }
 </script>
 

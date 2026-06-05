@@ -29,10 +29,10 @@ const emit = defineEmits<{
         :disabled="tab.disabled"
         :class="[
           '-mb-px rounded-t-md px-4 py-2.5 text-body-md font-medium transition-colors duration-150',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600',
           'disabled:pointer-events-none disabled:opacity-40',
           modelValue === tab.key
-            ? 'border-b-2 border-primary-600 text-primary-600'
+            ? 'border-b-2 border-primary-900 text-primary-900'
             : 'text-content-muted hover:text-content',
         ]"
         @click="emit('update:modelValue', tab.key)"

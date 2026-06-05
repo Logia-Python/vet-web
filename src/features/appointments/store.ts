@@ -1,0 +1,86 @@
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import type { Appointment, NewAppointmentForm } from './types'
+
+const todayStr = new Date().toISOString().slice(0, 10)
+
+function dateOffset(days: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+const MOCK_APPOINTMENTS: Appointment[] = [
+  {
+    id: 'apt-001', petId: 'pet-001', petName: 'Luna', ownerName: 'María García',
+    ownerPhone: '310-555-0101', vetName: 'Dr. Martínez', date: todayStr,
+    startTime: '09:00', endTime: '09:30', type: 'consulta', status: 'completed', notes: '',
+  },
+  {
+    id: 'apt-002', petId: 'pet-003', petName: 'Milo', ownerName: 'Carlos Ruiz',
+    ownerPhone: '310-555-0202', vetName: 'Dra. López', date: todayStr,
+    startTime: '10:00', endTime: '10:30', type: 'vacuna', status: 'completed', notes: 'Traer cartilla',
+  },
+  {
+    id: 'apt-003', petId: 'pet-001', petName: 'Luna', ownerName: 'María García',
+    ownerPhone: '310-555-0101', vetName: 'Dr. Martínez', date: todayStr,
+    startTime: '10:30', endTime: '11:00', type: 'consulta', status: 'in-progress', notes: '',
+  },
+  {
+    id: 'apt-004', petId: 'pet-005', petName: 'Bella', ownerName: 'Ana Torres',
+    ownerPhone: '310-555-0303', vetName: 'Dr. Martínez', date: todayStr,
+    startTime: '11:00', endTime: '11:30', type: 'control', status: 'scheduled', notes: 'Control post-cirugia',
+  },
+  {
+    id: 'apt-005', petId: 'pet-004', petName: 'Rocky', ownerName: 'Luis Pérez',
+    ownerPhone: '310-555-0404', vetName: 'Dra. López', date: todayStr,
+    startTime: '14:00', endTime: '14:30', type: 'consulta', status: 'scheduled', notes: '',
+  },
+  {
+    id: 'apt-006', petId: 'pet-008', petName: 'Coco', ownerName: 'Diana Vargas',
+    ownerPhone: '310-555-0505', vetName: 'Dr. Martínez', date: todayStr,
+    startTime: '15:00', endTime: '15:30', type: 'vacuna', status: 'scheduled', notes: '',
+  },
+  {
+    id: 'apt-007', petId: 'pet-002', petName: 'Max', ownerName: 'Pedro Mora',
+    ownerPhone: '310-555-0606', vetName: 'Dra. López', date: dateOffset(-1),
+    startTime: '09:00', endTime: '09:30', type: 'emergencia', status: 'completed', notes: 'Ingresó hospitalizado',
+  },
+  {
+    id: 'apt-008', petId: 'pet-006', petName: 'Nala', ownerName: 'Sofía Castro',
+    ownerPhone: '310-555-0707', vetName: 'Dr. Martínez', date: dateOffset(1),
+    startTime: '10:00', endTime: '10:30', type: 'cirugia', status: 'scheduled', notes: 'Esterilización',
+  },
+]
+
+export const useAppointmentsStore = defineStore('appointments', () => {
+  const appointments = ref<Appointment[]>(MOCK_APPOINTMENTS)
+  const selectedDate = ref<string>(todayStr)
+  const viewMode = ref<'day' | 'week' | 'month'>('day')
+
+  const appointmentsForSelectedDate = computed(() =>
+    appointments.value.filter((a) => a.date === selectedDate.value),
+  )
+
+  function navigateDate(direction: 'prev' | 'next'): void {
+    const d = new Date(selectedDate.value + 'T00:00:00')
+    d.setDate(d.getDate() + (direction === 'next' ? 1 : -1))
+    selectedDate.value = d.toISOString().slice(0, 10)
+  }
+
+  function addAppointment(form: NewAppointmentForm): void {
+    const endHour = parseInt(form.startTime.split(':')[0])
+    const endMin = parseInt(form.startTime.split(':')[1]) + 30
+    const endTime = `${String(endHour + Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`
+
+    appointments.value.push({
+      id: `apt-${Date.now()}`,
+      petId: '',
+      ...form,
+      endTime,
+      status: 'scheduled',
+    })
+  }
+
+  return { appointments, selectedDate, viewMode, appointmentsForSelectedDate, navigateDate, addAppointment }
+})

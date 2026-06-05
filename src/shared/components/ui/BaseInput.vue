@@ -30,7 +30,7 @@ defineEmits<{ 'update:modelValue': [value: string] }>()
         'h-10 w-full rounded-md bg-surface px-3 text-body-md text-content',
         'border transition-colors duration-150',
         'placeholder:text-content-muted',
-        'focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary-500',
+        'focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary-600',
         'disabled:cursor-not-allowed disabled:opacity-50',
         error ? 'border-feedback-error' : 'border-border hover:border-border-strong',
       ]"

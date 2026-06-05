@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
+import AppSidebar from '@/shared/components/layout/AppSidebar.vue'
+import AppHeader from '@/shared/components/layout/AppHeader.vue'
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col">
-    <header class="border-b border-border bg-surface">
-      <div class="mx-auto flex h-16 max-w-7xl items-center px-6">
-        <span class="text-heading-md text-content">Vet Web</span>
-      </div>
-    </header>
+  <div class="flex min-h-screen bg-bg-secondary">
+    <AppSidebar />
 
-    <main class="mx-auto w-full max-w-7xl flex-1 px-6 py-8">
-      <RouterView />
-    </main>
+    <div class="flex flex-1 flex-col pl-64">
+      <AppHeader />
+
+      <main class="flex-1 px-8 py-6 pt-22">
+        <RouterView />
+      </main>
+    </div>
   </div>
 </template>

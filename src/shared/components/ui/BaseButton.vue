@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/components/ui/AppIcon.vue'
+
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 
@@ -20,10 +22,10 @@ const props = withDefaults(defineProps<Props>(), {
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    'bg-primary-600 text-content-inverted hover:bg-primary-700 focus-visible:ring-primary-500',
+    'bg-primary-900 text-content-inverted hover:bg-primary-700 focus-visible:ring-primary-600',
   secondary:
-    'bg-surface-subtle text-content border border-border hover:bg-surface-muted focus-visible:ring-primary-500',
-  ghost: 'text-content hover:bg-surface-subtle focus-visible:ring-primary-500',
+    'bg-white text-content border border-border hover:bg-zinc-50 focus-visible:ring-primary-600',
+  ghost:  'text-content hover:bg-zinc-100 focus-visible:ring-primary-600',
   danger: 'bg-feedback-error text-content-inverted hover:opacity-90 focus-visible:ring-feedback-error',
 }
 
@@ -47,7 +49,7 @@ const sizeClasses: Record<Size, string> = {
       sizeClasses[props.size],
     ]"
   >
-    <span v-if="props.loading" class="i-lucide-loader-2 animate-spin" aria-hidden="true" />
+    <AppIcon v-if="props.loading" name="loader-2" size="sm" class="animate-spin" />
     <slot />
   </button>
 </template>

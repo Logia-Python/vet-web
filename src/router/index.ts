@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/features/auth/store'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -11,7 +12,25 @@ export const router = createRouter({
           path: '',
           name: 'home',
           component: () => import('@/features/dashboard/HomePage.vue'),
-          meta: { requiresAuth: true },
+          meta: { requiresAuth: true, title: 'Panel' },
+        },
+        {
+          path: 'appointments',
+          name: 'appointments',
+          component: () => import('@/features/appointments/AppointmentsPage.vue'),
+          meta: { requiresAuth: true, title: 'Citas' },
+        },
+        {
+          path: 'pets',
+          name: 'pets',
+          component: () => import('@/features/pets/PetsPage.vue'),
+          meta: { requiresAuth: true, title: 'Pacientes' },
+        },
+        {
+          path: 'inventory',
+          name: 'inventory',
+          component: () => import('@/features/inventory/InventoryPage.vue'),
+          meta: { requiresAuth: true, title: 'Inventario' },
         },
       ],
     },
@@ -34,13 +53,15 @@ export const router = createRouter({
   ],
 })
 
-// Guard global centralizado — la autenticación real se conecta al store de auth.
 router.beforeEach((to) => {
-  const requiresAuth = to.meta.requiresAuth === true
-  const isAuthenticated = false // TODO: reemplazar con useAuthStore().isAuthenticated
+  const auth = useAuthStore()
 
-  if (requiresAuth && !isAuthenticated) {
+  if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: 'login' }
+  }
+
+  if (to.name === 'login' && auth.isAuthenticated) {
+    return { name: 'home' }
   }
 
   return true

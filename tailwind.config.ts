@@ -5,37 +5,45 @@ export default {
   theme: {
     extend: {
       colors: {
+        // action/primary = emerald-900, action/secondary = emerald-600
         primary: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          900: '#1e3a8a',
+          50:  '#ecfdf5',
+          100: '#d1fae5',
+          200: '#a7f3d0',
+          300: '#6ee7b7',
+          500: '#10b981',
+          600: '#059669',
+          700: '#047857',
+          900: '#064e3b',
         },
         surface: {
-          DEFAULT: '#ffffff',
-          muted: '#f8fafc',
-          subtle: '#f1f5f9',
+          DEFAULT: '#ffffff',   // white cards
+          muted:   '#f4f4f5',   // bg/secondary-ish (zinc-100)
+          subtle:  '#f0fdf4',   // light emerald tint for hover states
         },
         border: {
-          DEFAULT: '#e2e8f0',
-          strong: '#cbd5e1',
+          DEFAULT: '#d4d4d8',   // border/default from Figma
+          strong:  '#a1a1aa',
         },
         content: {
-          DEFAULT: '#0f172a',
-          muted: '#64748b',
+          DEFAULT:  '#18181b',  // text/primary from Figma
+          muted:    '#52525b',  // text/secondary from Figma
           inverted: '#ffffff',
         },
         feedback: {
-          success: '#22c55e',
+          success: '#10b981',
           warning: '#f59e0b',
-          error: '#ef4444',
-          info: '#3b82f6',
+          error:   '#ef4444',
+          info:    '#3b82f6',
+        },
+        // bg tokens from Figma (used as page backgrounds)
+        bg: {
+          primary:   '#dbeafe',
+          secondary: '#eff6ff',
         },
       },
       fontFamily: {
-        sans: ['Inter Variable', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
       fontSize: {

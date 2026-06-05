@@ -8,6 +8,6 @@
   }
 
   body {
-    @apply bg-surface-muted font-sans;
+    @apply bg-bg-secondary font-sans;
   }
 }
