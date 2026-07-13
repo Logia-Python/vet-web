@@ -1,15 +1,41 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import BaseButton from '@/shared/components/ui/BaseButton.vue'
 import BaseBadge from '@/shared/components/ui/BaseBadge.vue'
 import BaseSelect from '@/shared/components/ui/BaseSelect.vue'
 import BaseTable from '@/shared/components/ui/BaseTable.vue'
 import AppIcon from '@/shared/components/ui/AppIcon.vue'
 import StatCard from '@/features/dashboard/components/StatCard.vue'
+import NewInventoryItemModal from './components/NewInventoryItemModal.vue'
 import { useInventoryStore } from './store'
-import type { InventoryCategory } from './types'
+import type { InventoryCategory, InventoryStatus } from './types'
 
 const store = useInventoryStore()
+const showAddItemModal = ref(false)
+
+interface NewInventoryItemForm {
+  name: string
+  category: InventoryCategory
+  sku: string
+  currentStock: number
+  minStock: number
+  unit: string
+  status: InventoryStatus
+  expiryDate: string
+}
+
+function handleAddItem(form: NewInventoryItemForm) {
+  store.addItem({
+    name: form.name,
+    category: form.category,
+    sku: form.sku,
+    currentStock: form.currentStock,
+    minStock: form.minStock,
+    unit: form.unit,
+    status: form.status,
+    expiryDate: form.expiryDate || null,
+  })
+}
 
 const tableHeaders = ['Producto', 'Categoría', 'Stock', 'Estado', 'Vencimiento', '']
 
@@ -90,11 +116,17 @@ const summaryStats = computed(() => [
         />
       </div>
 
-      <BaseButton variant="primary">
+      <BaseButton variant="primary" @click="showAddItemModal = true">
         <AppIcon name="plus" size="sm" />
         Agregar item
       </BaseButton>
     </div>
+
+    <NewInventoryItemModal
+      :model-value="showAddItemModal"
+      @update:model-value="showAddItemModal = $event"
+      @confirm="handleAddItem"
+    />
 
     <!-- Table -->
     <BaseTable :headers="tableHeaders">

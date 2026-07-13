@@ -97,5 +97,26 @@ export const useInventoryStore = defineStore('inventory', () => {
   const lowStockCount = computed(() => items.value.filter((i) => i.status === 'stock-bajo').length)
   const outOfStockCount = computed(() => items.value.filter((i) => i.status === 'agotado').length)
 
-  return { items, searchQuery, selectedCategory, filteredItems, totalItems, availableCount, lowStockCount, outOfStockCount }
+  function addItem(item: Omit<InventoryItem, 'id' | 'unitPrice' | 'supplier' | 'lastRestocked'>) {
+    items.value.unshift({
+      id: `inv-${Date.now()}`,
+      unitPrice: 0,
+      supplier: '-',
+      lastRestocked: new Date().toISOString().slice(0, 10),
+      ...item,
+      expiryDate: item.expiryDate || null,
+    })
+  }
+
+  return {
+    items,
+    searchQuery,
+    selectedCategory,
+    filteredItems,
+    totalItems,
+    availableCount,
+    lowStockCount,
+    outOfStockCount,
+    addItem,
+  }
 })

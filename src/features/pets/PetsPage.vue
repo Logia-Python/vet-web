@@ -8,7 +8,7 @@ const store = usePetsStore()
 </script>
 
 <template>
-  <div class="flex gap-0 overflow-hidden rounded-xl border border-border bg-surface shadow-sm" style="height: calc(100vh - 7rem)">
+  <div class="flex gap-0 overflow-hidden rounded-xl border border-border bg-surface shadow-sm screen-height-wrapper">
     <!-- Left panel: pet list -->
     <div class="flex w-80 shrink-0 flex-col border-r border-border">
       <!-- Search -->

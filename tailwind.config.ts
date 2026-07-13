@@ -41,6 +41,24 @@ export default {
           primary:   '#dbeafe',
           secondary: '#eff6ff',
         },
+        // Figma-provided theme tokens mapped to CSS variables
+        theme: {
+          primary: 'var(--color-primary)',
+          'primary-foreground': 'var(--color-primary-foreground)',
+          surface: 'var(--color-card)',
+          muted: 'var(--color-muted)',
+          content: {
+            DEFAULT: 'var(--color-foreground)',
+            muted: 'var(--color-muted-foreground)',
+          },
+          bg: {
+            primary: 'var(--color-background)',
+            secondary: 'var(--color-input-background)'
+          },
+          border: 'var(--color-border)',
+          destructive: 'var(--color-destructive)',
+          accent: 'var(--color-accent)'
+        },
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
