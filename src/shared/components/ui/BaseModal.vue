@@ -32,48 +32,34 @@ function close() {
 <template>
   <Teleport to="body">
     <Transition name="modal">
-      <div
-        v-if="props.modelValue"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4"
-        @click.self="close"
-      >
+      <div v-if="props.modelValue" class="modal-shell" @click.self="close">
         <!-- Backdrop -->
-        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+        <div class="modal-backdrop" />
 
         <!-- Panel -->
         <div
           role="dialog"
           aria-modal="true"
           :aria-labelledby="props.title ? 'modal-title' : undefined"
-          :class="['relative w-full rounded-2xl bg-surface shadow-xl', sizeClasses[props.size]]"
+          :class="['modal-panel', sizeClasses[props.size]]"
         >
           <!-- Header -->
-          <div
-            v-if="props.title || $slots.header"
-            class="flex items-center justify-between border-b border-border p-6"
-          >
+          <div v-if="props.title || $slots.header" class="modal-panel__header">
             <slot name="header">
-              <h2 id="modal-title" class="text-heading-md text-content">{{ props.title }}</h2>
+              <h2 id="modal-title" class="modal-panel__title">{{ props.title }}</h2>
             </slot>
-            <button
-              class="text-content-muted transition-colors hover:text-content"
-              aria-label="Cerrar modal"
-              @click="close"
-            >
+            <button class="modal-panel__close" aria-label="Cerrar modal" @click="close">
               <AppIcon name="x" size="md" />
             </button>
           </div>
 
           <!-- Body -->
-          <div class="p-6">
+          <div class="modal-panel__body">
             <slot />
           </div>
 
           <!-- Footer -->
-          <div
-            v-if="$slots.footer"
-            class="flex justify-end gap-3 border-t border-border p-6"
-          >
+          <div v-if="$slots.footer" class="modal-panel__footer">
             <slot name="footer" />
           </div>
         </div>

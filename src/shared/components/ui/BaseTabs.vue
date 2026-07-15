@@ -18,9 +18,9 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div>
+  <div class="ui-tabs">
     <!-- Tab list -->
-    <div role="tablist" class="flex gap-1 border-b border-border">
+    <div role="tablist" class="ui-tabs__list">
       <button
         v-for="tab in tabs"
         :key="tab.key"
@@ -28,12 +28,8 @@ const emit = defineEmits<{
         :aria-selected="modelValue === tab.key"
         :disabled="tab.disabled"
         :class="[
-          '-mb-px rounded-t-md px-4 py-2.5 text-body-md font-medium transition-colors duration-150',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600',
-          'disabled:pointer-events-none disabled:opacity-40',
-          modelValue === tab.key
-            ? 'border-b-2 border-primary-900 text-primary-900'
-            : 'text-content-muted hover:text-content',
+          'ui-tabs__button',
+          modelValue === tab.key ? 'ui-tabs__button--active' : '',
         ]"
         @click="emit('update:modelValue', tab.key)"
       >
@@ -42,7 +38,7 @@ const emit = defineEmits<{
     </div>
 
     <!-- Tab panels -->
-    <div role="tabpanel" class="pt-4">
+    <div role="tabpanel" class="ui-tabs__panel">
       <slot :active="modelValue" />
     </div>
   </div>

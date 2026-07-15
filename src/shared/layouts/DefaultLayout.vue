@@ -5,13 +5,13 @@ import AppHeader from '@/shared/components/layout/AppHeader.vue'
 </script>
 
 <template>
-  <div class="flex min-h-screen bg-bg-secondary">
+  <div class="app-shell">
     <AppSidebar />
 
-    <div class="flex flex-1 flex-col pl-64">
+    <div class="app-shell__content">
       <AppHeader />
 
-      <main class="flex-1 px-8 py-6 pt-22">
+      <main class="app-shell__main">
         <RouterView />
       </main>
     </div>

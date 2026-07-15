@@ -26,42 +26,32 @@ function handleConfirm(form: NewAppointmentForm) {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
+  <div class="appointments-page">
     <!-- Header bar -->
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="appointments-toolbar">
       <!-- Date navigation -->
-      <div class="flex items-center gap-2">
-        <button
-          class="rounded-md border border-border p-2 text-content-muted transition-colors hover:bg-zinc-50 hover:text-content"
-          aria-label="Día anterior"
-          @click="store.navigateDate('prev')"
-        >
+      <div class="appointments-date-nav">
+        <button class="appointments-date-button" aria-label="Día anterior" @click="store.navigateDate('prev')">
           <AppIcon name="chevron-left" size="md" />
         </button>
 
-        <span class="min-w-48 text-center text-body-md font-medium capitalize text-content">
+        <span class="appointments-date-label">
           {{ formattedDate }}
         </span>
 
-        <button
-          class="rounded-md border border-border p-2 text-content-muted transition-colors hover:bg-zinc-50 hover:text-content"
-          aria-label="Día siguiente"
-          @click="store.navigateDate('next')"
-        >
+        <button class="appointments-date-button" aria-label="Día siguiente" @click="store.navigateDate('next')">
           <AppIcon name="chevron-right" size="md" />
         </button>
       </div>
 
       <!-- View mode toggle -->
-      <div class="flex overflow-hidden rounded-md border border-border">
+      <div class="appointments-view-switch">
         <button
           v-for="mode in ['day', 'week', 'month'] as const"
           :key="mode"
           :class="[
-            'px-4 py-2 text-body-sm font-medium transition-colors',
-            store.viewMode === mode
-              ? 'bg-primary-700 text-content-inverted'
-              : 'bg-surface text-content-muted hover:bg-zinc-50 hover:text-content',
+            'appointments-view-switch__button',
+            store.viewMode === mode ? 'appointments-view-switch__button--active' : '',
           ]"
           @click="store.viewMode = mode"
         >
@@ -79,9 +69,9 @@ function handleConfirm(form: NewAppointmentForm) {
     </div>
 
     <!-- Summary row -->
-    <div class="flex items-center gap-2">
-      <p class="text-body-md text-content-muted">
-        <span class="font-semibold text-content">{{ store.appointmentsForSelectedDate.length }}</span>
+    <div class="appointments-summary-row">
+      <p class="appointments-summary">
+        <span class="appointments-summary__count">{{ store.appointmentsForSelectedDate.length }}</span>
         citas para hoy
       </p>
     </div>

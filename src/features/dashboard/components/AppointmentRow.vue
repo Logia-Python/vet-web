@@ -44,21 +44,21 @@ const speciesEmoji: Record<string, string> = {
 </script>
 
 <template>
-  <div class="flex items-center gap-4 rounded-xl border border-border bg-surface px-4 py-3">
+  <div class="appointment-row">
     <!-- Species emoji -->
-    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary-50 text-xl">
+    <div class="appointment-row__avatar">
       {{ speciesEmoji[appointment.species] ?? '🐾' }}
     </div>
 
     <!-- Info -->
-    <div class="flex flex-1 flex-col gap-0.5">
-      <p class="text-body-md font-medium text-content">{{ appointment.petName }}</p>
-      <p class="text-body-sm text-content-muted">{{ appointment.ownerName }} · {{ appointment.type }}</p>
+    <div class="appointment-row__meta">
+      <p class="appointment-row__title">{{ appointment.petName }}</p>
+      <p class="appointment-row__subtitle">{{ appointment.ownerName }} · {{ appointment.type }}</p>
     </div>
 
     <!-- Time -->
-    <div class="flex flex-col items-end gap-1">
-      <p class="text-body-sm font-medium text-content">{{ appointment.startTime }} – {{ appointment.endTime }}</p>
+    <div class="appointment-row__time">
+      <p>{{ appointment.startTime }} – {{ appointment.endTime }}</p>
       <BaseBadge :variant="statusVariant[appointment.status]">
         {{ statusLabel[appointment.status] }}
       </BaseBadge>

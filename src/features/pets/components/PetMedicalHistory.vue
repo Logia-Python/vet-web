@@ -10,8 +10,8 @@ defineProps<Props>()
 </script>
 
 <template>
-  <div class="flex flex-col gap-3">
-    <div v-if="records.length === 0" class="py-8 text-center text-body-md text-content-muted">
+  <div class="pet-medications-list">
+    <div v-if="records.length === 0" class="pet-history-empty">
       Sin registros clínicos
     </div>
 

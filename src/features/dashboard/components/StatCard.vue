@@ -17,30 +17,32 @@ withDefaults(defineProps<Props>(), {
 })
 
 const iconBoxClasses: Record<StatVariant, string> = {
-  default: 'bg-primary-50 text-primary-700',
-  success: 'bg-green-50 text-green-700',
-  warning: 'bg-amber-50 text-amber-700',
-  error:   'bg-red-50 text-feedback-error',
+  default: '',
+  success: 'stat-card__icon-box--success',
+  warning: 'stat-card__icon-box--warning',
+  error: 'stat-card__icon-box--error',
 }
 
 const valueClasses: Record<StatVariant, string> = {
-  default: 'text-content',
-  success: 'text-green-700',
-  warning: 'text-amber-700',
-  error:   'text-feedback-error',
+  default: '',
+  success: 'stat-card__value--success',
+  warning: 'stat-card__value--warning',
+  error: 'stat-card__value--error',
 }
 </script>
 
 <template>
   <BaseCard padding="md">
-    <div class="flex items-start justify-between">
-      <div class="flex flex-col gap-1">
-        <p class="text-body-sm text-content-muted">{{ label }}</p>
-        <p :class="['text-display-sm font-bold', valueClasses[variant]]">{{ value }}</p>
-        <p v-if="trend" class="text-body-sm text-content-muted">{{ trend }}</p>
-      </div>
-      <div :class="['rounded-xl p-3', iconBoxClasses[variant]]">
-        <AppIcon :name="icon" size="lg" />
+    <div class="stat-card">
+      <div class="stat-card__header">
+        <div class="stat-card__copy">
+          <p class="stat-card__label">{{ label }}</p>
+          <p :class="['stat-card__value', valueClasses[variant]]">{{ value }}</p>
+          <p v-if="trend" class="stat-card__trend">{{ trend }}</p>
+        </div>
+        <div :class="['stat-card__icon-box', iconBoxClasses[variant]]">
+          <AppIcon :name="icon" size="lg" />
+        </div>
       </div>
     </div>
   </BaseCard>

@@ -21,18 +21,16 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const variantClasses: Record<Variant, string> = {
-  primary:
-    'bg-primary-900 text-content-inverted hover:bg-primary-700 focus-visible:ring-primary-600',
-  secondary:
-    'bg-white text-content border border-border hover:bg-zinc-50 focus-visible:ring-primary-600',
-  ghost:  'text-content hover:bg-zinc-100 focus-visible:ring-primary-600',
-  danger: 'bg-feedback-error text-content-inverted hover:opacity-90 focus-visible:ring-feedback-error',
+  primary: 'ui-btn ui-btn--primary',
+  secondary: 'ui-btn ui-btn--secondary',
+  ghost: 'ui-btn ui-btn--ghost',
+  danger: 'ui-btn ui-btn--danger',
 }
 
 const sizeClasses: Record<Size, string> = {
-  sm: 'h-8 px-3 text-body-sm gap-1.5',
-  md: 'h-10 px-4 text-body-md gap-2',
-  lg: 'h-12 px-6 text-body-lg gap-2.5',
+  sm: 'ui-btn--sm',
+  md: 'ui-btn--md',
+  lg: 'ui-btn--lg',
 }
 </script>
 
@@ -41,10 +39,6 @@ const sizeClasses: Record<Size, string> = {
     :type="props.type"
     :disabled="props.disabled || props.loading"
     :class="[
-      'inline-flex items-center justify-center rounded-md font-medium',
-      'transition-colors duration-150',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-      'disabled:pointer-events-none disabled:opacity-50',
       variantClasses[props.variant],
       sizeClasses[props.size],
     ]"

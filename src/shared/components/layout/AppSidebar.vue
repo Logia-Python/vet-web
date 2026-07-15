@@ -19,26 +19,22 @@ const route = useRoute()
 </script>
 
 <template>
-  <aside class="fixed left-0 top-0 z-20 flex h-screen w-64 flex-col border-r border-border bg-surface">
+  <aside class="app-sidebar">
     <!-- Brand -->
-    <div class="flex h-16 items-center gap-3 border-b border-border px-6">
-      <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-900 text-lg">
-        🐾
-      </div>
-      <span class="text-heading-sm font-semibold text-primary-900">Pettie's</span>
+    <div class="app-sidebar__brand">
+      <div class="app-sidebar__brand-mark">🐾</div>
+      <span class="app-sidebar__brand-name">Pettie's</span>
     </div>
 
     <!-- Navigation -->
-    <nav class="flex flex-1 flex-col gap-1 p-3">
+    <nav class="app-sidebar__nav">
       <RouterLink
         v-for="item in navItems"
         :key="item.name"
         :to="{ name: item.name }"
         :class="[
-          'flex items-center gap-3 rounded-lg px-3 py-2.5 text-body-md font-medium transition-colors duration-150',
-          route.name === item.name
-            ? 'bg-primary-900 text-content-inverted'
-            : 'text-content-muted hover:bg-zinc-100 hover:text-content',
+          'app-sidebar__link',
+          route.name === item.name ? 'app-sidebar__link--active' : '',
         ]"
       >
         <AppIcon :name="item.icon" size="md" />
@@ -47,8 +43,8 @@ const route = useRoute()
     </nav>
 
     <!-- Footer -->
-    <div class="border-t border-border p-3">
-      <p class="px-3 py-2 text-body-sm text-content-muted">Sistema v1.0</p>
+    <div class="app-sidebar__footer">
+      <p class="app-sidebar__footer-text">Sistema v1.0</p>
     </div>
   </aside>
 </template>

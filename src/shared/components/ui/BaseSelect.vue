@@ -26,18 +26,15 @@ defineEmits<{ 'update:modelValue': [value: string] }>()
 
 <template>
   <div class="flex flex-col gap-1.5">
-    <label v-if="label" class="text-label text-content">{{ label }}</label>
+    <label v-if="label" class="ui-input-label">{{ label }}</label>
 
-    <div class="relative">
+    <div class="ui-select-wrapper">
       <select
         :value="modelValue"
         :disabled="disabled"
         :class="[
-          'w-full h-10 px-3 pr-9 rounded-md text-body-md text-content bg-surface appearance-none',
-          'border transition-colors duration-150',
-          'focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent',
-          'disabled:opacity-50 disabled:cursor-not-allowed',
-          error ? 'border-feedback-error' : 'border-border hover:border-border-strong',
+          'ui-select',
+          error ? 'ui-select--error' : '',
         ]"
         @change="$emit('update:modelValue', ($event.target as HTMLSelectElement).value)"
       >
@@ -54,12 +51,12 @@ defineEmits<{ 'update:modelValue': [value: string] }>()
         </option>
       </select>
 
-      <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-content-muted">
+      <div class="ui-select-icon">
         <AppIcon name="chevron-right" size="sm" class="rotate-90" />
       </div>
     </div>
 
-    <p v-if="error" class="text-body-sm text-feedback-error">{{ error }}</p>
-    <p v-else-if="hint" class="text-body-sm text-content-muted">{{ hint }}</p>
+    <p v-if="error" class="ui-input-error">{{ error }}</p>
+    <p v-else-if="hint" class="ui-input-hint">{{ hint }}</p>
   </div>
 </template>

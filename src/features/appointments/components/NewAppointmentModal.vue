@@ -64,7 +64,7 @@ function handleClose() {
 
 <template>
   <BaseModal :model-value="modelValue" title="Nueva cita" size="lg" @update:model-value="emit('update:modelValue', $event)">
-    <form class="grid grid-cols-2 gap-4" @submit.prevent="handleConfirm">
+    <form class="ui-form-grid" @submit.prevent="handleConfirm">
       <BaseInput v-model="form.petName"   label="Nombre del paciente" placeholder="Ej: Luna" />
       <BaseInput v-model="form.ownerName" label="Propietario"         placeholder="Nombre completo" />
       <BaseInput v-model="form.ownerPhone" label="Teléfono"           placeholder="310 555 0000" />
@@ -74,13 +74,13 @@ function handleClose() {
       <div class="col-span-2">
         <BaseSelect v-model="form.type"   label="Motivo de consulta"  :options="typeOptions" />
       </div>
-      <div class="col-span-2 flex flex-col gap-1.5">
-        <label class="text-label text-content">Notas adicionales</label>
+      <div class="ui-field ui-field--full">
+        <label class="ui-input-label">Notas adicionales</label>
         <textarea
           v-model="form.notes"
           rows="2"
           placeholder="Observaciones relevantes..."
-          class="w-full rounded-md border border-border bg-surface px-3 py-2 text-body-md text-content placeholder:text-content-muted focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary-600"
+          class="ui-input"
         />
       </div>
     </form>

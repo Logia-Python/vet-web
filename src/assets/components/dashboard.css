@@ -1,0 +1,227 @@
+.dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.dashboard-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dashboard-title {
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.dashboard-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  text-transform: capitalize;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.content-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.action-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.dashboard-quick-action {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-default);
+  background: var(--surface-bg);
+  padding: 1rem;
+  text-align: center;
+  color: var(--text-primary);
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+  cursor: pointer;
+}
+
+.dashboard-quick-action:hover {
+  background: var(--surface-muted);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.07);
+}
+
+.dashboard-quick-action__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--brand-primary) 12%, white);
+  color: var(--brand-primary);
+  padding: 0.75rem;
+}
+
+.dashboard-section-title {
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.dashboard-alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-default);
+  padding: 0.75rem;
+}
+
+.dashboard-pet-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.25rem;
+}
+
+.dashboard-pet-item__name {
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stat-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.stat-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-card__label {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.stat-card__value {
+  color: var(--text-primary);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.stat-card__value--success {
+  color: var(--feedback-success);
+}
+
+.stat-card__value--warning {
+  color: var(--feedback-warning);
+}
+
+.stat-card__value--error {
+  color: var(--feedback-error);
+}
+
+.stat-card__trend {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.stat-card__icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  background: color-mix(in srgb, var(--brand-primary) 12%, white);
+  color: var(--brand-primary);
+}
+
+.stat-card__icon-box--success {
+  background: color-mix(in srgb, var(--feedback-success) 12%, white);
+  color: var(--feedback-success);
+}
+
+.stat-card__icon-box--warning {
+  background: color-mix(in srgb, var(--feedback-warning) 12%, white);
+  color: var(--feedback-warning);
+}
+
+.stat-card__icon-box--error {
+  background: color-mix(in srgb, var(--feedback-error) 12%, white);
+  color: var(--feedback-error);
+}
+
+.appointment-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-default);
+  background: var(--surface-bg);
+  padding: 0.75rem 1rem;
+}
+
+.appointment-row__avatar {
+  display: inline-flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-primary) 12%, white);
+  font-size: 1.25rem;
+}
+
+.appointment-row__meta {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.appointment-row__title {
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.appointment-row__subtitle {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.appointment-row__time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}

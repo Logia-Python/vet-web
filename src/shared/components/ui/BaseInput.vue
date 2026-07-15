@@ -19,7 +19,7 @@ defineEmits<{ 'update:modelValue': [value: string] }>()
 
 <template>
   <div class="flex flex-col gap-1.5">
-    <label v-if="label" class="text-label text-content">{{ label }}</label>
+    <label v-if="label" class="ui-input-label">{{ label }}</label>
 
     <input
       :type="type"
@@ -27,17 +27,13 @@ defineEmits<{ 'update:modelValue': [value: string] }>()
       :placeholder="placeholder"
       :disabled="disabled"
       :class="[
-        'h-10 w-full rounded-md bg-surface px-3 text-body-md text-content',
-        'border transition-colors duration-150',
-        'placeholder:text-content-muted',
-        'focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary-600',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        error ? 'border-feedback-error' : 'border-border hover:border-border-strong',
+        'ui-input',
+        error ? 'ui-input--error' : '',
       ]"
       @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     />
 
-    <p v-if="error" class="text-body-sm text-feedback-error">{{ error }}</p>
-    <p v-else-if="hint" class="text-body-sm text-content-muted">{{ hint }}</p>
+    <p v-if="error" class="ui-input-error">{{ error }}</p>
+    <p v-else-if="hint" class="ui-input-hint">{{ hint }}</p>
   </div>
 </template>

@@ -24,9 +24,9 @@ const paddingClasses: Record<Padding, string> = {
 <template>
   <div
     :class="[
-      'rounded-xl bg-surface',
-      props.bordered && 'border border-border',
-      props.hoverable && 'cursor-pointer transition-shadow duration-200 hover:shadow-md',
+      'ui-card',
+      props.bordered && 'ui-card--bordered',
+      props.hoverable && 'ui-card--hoverable',
       paddingClasses[props.padding],
     ]"
   >

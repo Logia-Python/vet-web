@@ -130,11 +130,7 @@ const summaryStats = computed(() => [
 
     <!-- Table -->
     <BaseTable :headers="tableHeaders">
-      <tr
-        v-for="item in store.filteredItems"
-        :key="item.id"
-        class="hover:bg-zinc-50"
-      >
+      <tr v-for="item in store.filteredItems" :key="item.id" class="hover:bg-zinc-50">
         <!-- Name + SKU -->
         <td class="px-4 py-3">
           <p class="text-body-md font-medium text-content">{{ item.name }}</p>
@@ -171,7 +167,7 @@ const summaryStats = computed(() => [
 
         <!-- Actions -->
         <td class="px-4 py-3">
-          <div class="flex gap-2">
+          <div class="action-group">
             <button
               class="rounded-md p-1.5 text-content-muted transition-colors hover:bg-zinc-50 hover:text-content"
               aria-label="Registrar uso"
@@ -191,7 +187,7 @@ const summaryStats = computed(() => [
       </tr>
 
       <tr v-if="store.filteredItems.length === 0">
-        <td colspan="6" class="px-4 py-12 text-center text-body-md text-content-muted">
+        <td colspan="6" class="px-4 py-3 text-center text-body-md text-content-muted">
           No se encontraron productos
         </td>
       </tr>

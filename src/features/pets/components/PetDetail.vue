@@ -66,12 +66,12 @@ const hospitalizationLabel = computed(() => {
 <template>
   <div class="flex flex-col gap-6">
     <!-- Pet header -->
-    <div class="flex items-start gap-4">
-      <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-primary-50 text-4xl shadow-sm">
+    <div class="pet-detail__hero">
+      <div class="pet-detail__avatar">
         {{ speciesEmoji[pet.species] }}
       </div>
 
-      <div class="flex flex-1 flex-col gap-1">
+      <div class="pet-detail__meta">
         <div class="flex items-center gap-3 flex-wrap">
           <h2 class="text-heading-lg text-content">{{ pet.name }}</h2>
           <BaseBadge v-if="pet.isHospitalized" :variant="hospitalizationVariant">
@@ -82,17 +82,17 @@ const hospitalizationLabel = computed(() => {
         <p class="text-body-sm text-content-muted">{{ ageText }} · {{ pet.weightKg }} kg · {{ pet.sex }}</p>
       </div>
 
-      <div class="flex gap-2">
+      <div class="pet-detail__actions">
         <BaseButton variant="secondary" size="sm">Editar</BaseButton>
         <BaseButton variant="primary" size="sm">Nueva consulta</BaseButton>
       </div>
     </div>
 
     <!-- Owner info -->
-    <div class="rounded-xl border border-border bg-zinc-50 px-4 py-3">
-      <p class="text-body-sm text-content-muted">Propietario</p>
-      <p class="text-body-md font-medium text-content">{{ pet.ownerName }}</p>
-      <p class="text-body-sm text-content-muted">{{ pet.ownerPhone }} · {{ pet.ownerEmail }}</p>
+    <div class="pet-detail__owner-card">
+      <p class="pet-detail__owner-card-title">Propietario</p>
+      <p class="pet-detail__owner-card-name">{{ pet.ownerName }}</p>
+      <p class="pet-detail__owner-card-copy">{{ pet.ownerPhone }} · {{ pet.ownerEmail }}</p>
     </div>
 
     <!-- Tabs -->

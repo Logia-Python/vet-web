@@ -20,17 +20,13 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="flex w-full max-w-sm flex-col items-center gap-6">
+  <div class="auth-page">
     <!-- Logo -->
-    <div class="flex flex-col items-center gap-3">
-      <div
-        class="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-700 text-3xl shadow-md"
-      >
-        🐾
-      </div>
-      <div class="text-center">
-        <h1 class="text-heading-lg text-content">Pettie's</h1>
-        <p class="text-body-sm text-content-muted">Clínica Veterinaria</p>
+    <div class="auth-logo">
+      <div class="auth-logo__mark">🐾</div>
+      <div>
+        <h1 class="auth-logo__title">Pettie's</h1>
+        <p class="auth-logo__subtitle">Clínica Veterinaria</p>
       </div>
     </div>
 

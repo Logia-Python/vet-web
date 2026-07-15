@@ -4,62 +4,6 @@ export default {
   content: ['./index.html', './src/**/*.{vue,ts,tsx}'],
   theme: {
     extend: {
-      colors: {
-        // action/primary = emerald-900, action/secondary = emerald-600
-        primary: {
-          50:  '#ecfdf5',
-          100: '#d1fae5',
-          200: '#a7f3d0',
-          300: '#6ee7b7',
-          500: '#10b981',
-          600: '#059669',
-          700: '#047857',
-          900: '#064e3b',
-        },
-        surface: {
-          DEFAULT: '#ffffff',   // white cards
-          muted:   '#f4f4f5',   // bg/secondary-ish (zinc-100)
-          subtle:  '#f0fdf4',   // light emerald tint for hover states
-        },
-        border: {
-          DEFAULT: '#d4d4d8',   // border/default from Figma
-          strong:  '#a1a1aa',
-        },
-        content: {
-          DEFAULT:  '#18181b',  // text/primary from Figma
-          muted:    '#52525b',  // text/secondary from Figma
-          inverted: '#ffffff',
-        },
-        feedback: {
-          success: '#10b981',
-          warning: '#f59e0b',
-          error:   '#ef4444',
-          info:    '#3b82f6',
-        },
-        // bg tokens from Figma (used as page backgrounds)
-        bg: {
-          primary:   '#dbeafe',
-          secondary: '#eff6ff',
-        },
-        // Figma-provided theme tokens mapped to CSS variables
-        theme: {
-          primary: 'var(--color-primary)',
-          'primary-foreground': 'var(--color-primary-foreground)',
-          surface: 'var(--color-card)',
-          muted: 'var(--color-muted)',
-          content: {
-            DEFAULT: 'var(--color-foreground)',
-            muted: 'var(--color-muted-foreground)',
-          },
-          bg: {
-            primary: 'var(--color-background)',
-            secondary: 'var(--color-input-background)'
-          },
-          border: 'var(--color-border)',
-          destructive: 'var(--color-destructive)',
-          accent: 'var(--color-accent)'
-        },
-      },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],

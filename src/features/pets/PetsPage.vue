@@ -8,33 +8,33 @@ const store = usePetsStore()
 </script>
 
 <template>
-  <div class="flex gap-0 overflow-hidden rounded-xl border border-border bg-surface shadow-sm screen-height-wrapper">
+  <div class="pet-shell">
     <!-- Left panel: pet list -->
-    <div class="flex w-80 shrink-0 flex-col border-r border-border">
+    <div class="pet-list">
       <!-- Search -->
-      <div class="border-b border-border p-4">
-        <div class="relative">
-          <div class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-content-muted">
+      <div class="pet-list__search">
+        <div class="pet-list__search-wrap">
+          <div class="pet-list__search-icon">
             <AppIcon name="search" size="sm" />
           </div>
           <input
             v-model="store.searchQuery"
             type="text"
             placeholder="Buscar paciente..."
-            class="h-9 w-full rounded-md border border-border bg-zinc-50 pl-9 pr-3 text-body-md text-content placeholder:text-content-muted focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary-600"
+            class="pet-list__search-input"
           />
         </div>
       </div>
 
       <!-- List header -->
-      <div class="flex items-center justify-between px-4 py-3">
-        <p class="text-body-sm text-content-muted">
+      <div class="pet-list__header">
+        <p class="pet-list__count">
           {{ store.filteredPets.length }} pacientes
         </p>
       </div>
 
       <!-- Pet list -->
-      <div class="flex-1 overflow-y-auto divide-y divide-border">
+      <div class="pet-list__items">
         <PetListItem
           v-for="pet in store.filteredPets"
           :key="pet.id"
@@ -43,20 +43,20 @@ const store = usePetsStore()
           @select="store.selectedPetId = $event"
         />
 
-        <div v-if="store.filteredPets.length === 0" class="p-6 text-center text-body-md text-content-muted">
+        <div v-if="store.filteredPets.length === 0" class="pet-list__empty">
           Sin resultados
         </div>
       </div>
     </div>
 
     <!-- Right panel: detail -->
-    <div class="flex flex-1 flex-col overflow-y-auto p-6">
+    <div class="pet-detail">
       <PetDetail v-if="store.selectedPet" :pet="store.selectedPet" />
 
-      <div v-else class="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-        <div class="text-5xl">🐾</div>
-        <p class="text-heading-sm text-content">Selecciona un paciente</p>
-        <p class="text-body-md text-content-muted">Elige un paciente de la lista para ver su ficha clínica</p>
+      <div v-else class="pet-detail__empty">
+        <div class="pet-detail__empty-icon">🐾</div>
+        <p class="pet-detail__empty-title">Selecciona un paciente</p>
+        <p class="pet-detail__empty-copy">Elige un paciente de la lista para ver su ficha clínica</p>
       </div>
     </div>
   </div>

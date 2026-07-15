@@ -162,10 +162,8 @@ const speciesEmoji: Record<string, string> = {
           :key="action.label"
           :to="{ name: action.name }"
         >
-          <button
-            class="flex w-full flex-col items-center gap-2 rounded-xl border border-border p-4 text-center transition-colors hover:bg-zinc-50"
-          >
-            <div class="rounded-xl bg-primary-50 p-3 text-primary-700">
+          <button class="dashboard-quick-action">
+            <div class="dashboard-quick-action__icon">
               <AppIcon :name="action.icon" size="lg" />
             </div>
             <span class="text-body-sm font-medium text-content">{{ action.label }}</span>
@@ -192,16 +190,12 @@ const speciesEmoji: Record<string, string> = {
       </div>
 
       <!-- Sidebar: alerts + hospitalized -->
-      <div class="flex flex-col gap-4">
+      <div class="stack">
         <!-- Requires attention -->
         <BaseCard padding="md">
           <p class="mb-3 text-heading-sm text-content">Requiere atención</p>
           <div class="flex flex-col gap-3">
-            <div
-              v-for="alert in alerts"
-              :key="alert.id"
-              class="flex items-start gap-3 rounded-lg border border-border p-3"
-            >
+            <div v-for="alert in alerts" :key="alert.id" class="dashboard-alert-item">
               <AppIcon :name="alert.icon" size="md" :class="alertIconColor[alert.variant]" />
               <div>
                 <p class="text-body-sm font-medium text-content">{{ alert.title }}</p>
@@ -215,11 +209,7 @@ const speciesEmoji: Record<string, string> = {
         <BaseCard padding="md">
           <p class="mb-3 text-heading-sm text-content">Hospitalizados</p>
           <div class="flex flex-col gap-2">
-            <div
-              v-for="pet in hospitalizedPets"
-              :key="pet.id"
-              class="flex items-center justify-between rounded-lg px-2 py-1.5"
-            >
+            <div v-for="pet in hospitalizedPets" :key="pet.id" class="dashboard-pet-item">
               <div class="flex items-center gap-2">
                 <span class="text-lg">{{ speciesEmoji[pet.species] ?? '🐾' }}</span>
                 <span class="text-body-sm font-medium text-content">{{ pet.name }}</span>

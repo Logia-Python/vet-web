@@ -80,7 +80,7 @@ function handleClose() {
 
 <template>
   <BaseModal :model-value="modelValue" title="Agregar item" size="lg" @update:model-value="emit('update:modelValue', $event)">
-    <form class="grid grid-cols-2 gap-4" @submit.prevent="handleConfirm">
+    <form class="ui-form-grid" @submit.prevent="handleConfirm">
       <BaseInput v-model="form.name" label="Producto" placeholder="Ej: Amoxicilina 500mg" />
       <BaseInput v-model="form.sku" label="SKU" placeholder="Ej: MED-006" />
       <BaseSelect v-model="form.category" label="Categoría" :options="categoryOptions" />

@@ -34,16 +34,14 @@ const statusLabel: Record<Appointment['status'], string> = {
 </script>
 
 <template>
-  <div
-    class="flex flex-col gap-1 rounded-lg border-l-4 border-primary-600 bg-primary-50 px-3 py-2 shadow-sm"
-  >
-    <div class="flex items-center justify-between gap-2">
-      <p class="text-body-sm font-semibold text-content">{{ appointment.petName }}</p>
-      <BaseBadge :variant="statusVariant[appointment.status]" class="shrink-0">
+  <div class="appointment-card">
+    <div class="appointment-card__header">
+      <p class="appointment-card__title">{{ appointment.petName }}</p>
+      <BaseBadge :variant="statusVariant[appointment.status]" class="appointment-card__badge">
         {{ statusLabel[appointment.status] }}
       </BaseBadge>
     </div>
-    <p class="text-body-sm text-content-muted">{{ typeLabel[appointment.type] }}</p>
-    <p class="text-body-sm text-content-muted">{{ appointment.vetName }}</p>
+    <p class="appointment-card__meta">{{ typeLabel[appointment.type] }}</p>
+    <p class="appointment-card__meta">{{ appointment.vetName }}</p>
   </div>
 </template>
