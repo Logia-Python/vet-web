@@ -1,54 +1,45 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import AppointmentCard from './AppointmentCard.vue'
-import type { Appointment } from '../types'
+import DayCalendarView from './DayCalendarView.vue'
+import MonthCalendarView from './MonthCalendarView.vue'
+import WeekCalendarView from './WeekCalendarView.vue'
+import type { Appointment, AppointmentViewMode, ReschedulePayload } from '../types'
 
 interface Props {
   appointments: Appointment[]
   date: string
+  viewMode: AppointmentViewMode
 }
 
-const props = defineProps<Props>()
+defineProps<Props>()
 
-const timeSlots = computed(() => {
-  const slots: string[] = []
-  for (let hour = 8; hour < 19; hour++) {
-    slots.push(`${String(hour).padStart(2, '0')}:00`)
-    slots.push(`${String(hour).padStart(2, '0')}:30`)
-  }
-  return slots
-})
-
-function getAppointmentsForSlot(slot: string): Appointment[] {
-  return props.appointments.filter((a) => a.startTime === slot)
-}
+defineEmits<{
+  select: [appointment: Appointment]
+  reschedule: [payload: ReschedulePayload]
+}>()
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-xl border border-border bg-surface">
-    <div class="divide-y divide-border">
-      <div
-        v-for="slot in timeSlots"
-        :key="slot"
-        class="flex min-h-14 items-start gap-4 px-4 py-2"
-      >
-        <!-- Time label -->
-        <div class="w-14 shrink-0 pt-1">
-          <span class="text-body-sm text-content-muted">{{ slot }}</span>
-        </div>
+  <DayCalendarView
+    v-if="viewMode === 'day'"
+    :appointments="appointments"
+    :date="date"
+    @reschedule="$emit('reschedule', $event)"
+    @select="$emit('select', $event)"
+  />
 
-        <!-- Slot divider line -->
-        <div class="mt-3 w-px self-stretch bg-border" />
+  <WeekCalendarView
+    v-else-if="viewMode === 'week'"
+    :appointments="appointments"
+    :date="date"
+    @reschedule="$emit('reschedule', $event)"
+    @select="$emit('select', $event)"
+  />
 
-        <!-- Appointments in slot -->
-        <div class="flex flex-1 flex-col gap-2 py-1">
-          <AppointmentCard
-            v-for="apt in getAppointmentsForSlot(slot)"
-            :key="apt.id"
-            :appointment="apt"
-          />
-        </div>
-      </div>
-    </div>
-  </div>
+  <MonthCalendarView
+    v-else
+    :appointments="appointments"
+    :date="date"
+    @reschedule="$emit('reschedule', $event)"
+    @select="$emit('select', $event)"
+  />
 </template>

@@ -51,6 +51,19 @@ const paths: Record<string, string> = {
   'more-vertical': 'M12 5h.01 M12 12h.01 M12 19h.01',
   'file-text':
     'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8',
+  'circle-x': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M15 9l-6 6 M9 9l6 6',
+  stethoscope:
+    'M6 2v6a4 4 0 0 0 8 0V2 M4 2h4 M12 2h4 M14 8a4 4 0 0 0 8 0 M18 12v3a5 5 0 0 1-10 0v-1',
+  syringe:
+    'M18 2l4 4 M17 7l-2-2 M19 5L8 16l-4 1 1-4L16 2 M6 14l4 4 M14 8l2 2 M3 21l4-4',
+  scissors:
+    'M4 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0z M4 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0z M20 4L8.5 15.5 M8.5 8.5L20 20',
+  pill:
+    'M10.5 20.5l10-10a4.95 4.95 0 0 0-7-7l-10 10a4.95 4.95 0 0 0 7 7z M8.5 8.5l7 7',
+  microscope:
+    'M6 18h8 M3 22h18 M14 22a7 7 0 0 0 7-7 M6 18a3 3 0 0 1 0-6l5-5 M9 3l6 6 M10 2l7 7 M12 12l4-4',
+  siren:
+    'M7 18v-6a5 5 0 0 1 10 0v6 M5 18h14 M6 22h12 M12 2v3 M4.2 4.2l2.1 2.1 M19.8 4.2l-2.1 2.1',
 }
 
 const path = paths[props.name]

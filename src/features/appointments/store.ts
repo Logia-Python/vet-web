@@ -1,14 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { createDate, dateOffset, getEndTime, toDateKey } from './calendar'
 import type { Appointment, NewAppointmentForm } from './types'
 
-const todayStr = new Date().toISOString().slice(0, 10)
-
-function dateOffset(days: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() + days)
-  return d.toISOString().slice(0, 10)
-}
+const todayStr = toDateKey(new Date())
 
 const MOCK_APPOINTMENTS: Appointment[] = [
   {
@@ -63,24 +58,72 @@ export const useAppointmentsStore = defineStore('appointments', () => {
   )
 
   function navigateDate(direction: 'prev' | 'next'): void {
-    const d = new Date(selectedDate.value + 'T00:00:00')
-    d.setDate(d.getDate() + (direction === 'next' ? 1 : -1))
-    selectedDate.value = d.toISOString().slice(0, 10)
+    const d = createDate(selectedDate.value)
+    const amount = direction === 'next' ? 1 : -1
+
+    if (viewMode.value === 'month') {
+      d.setMonth(d.getMonth() + amount)
+    } else {
+      d.setDate(d.getDate() + (viewMode.value === 'week' ? amount * 7 : amount))
+    }
+
+    selectedDate.value = toDateKey(d)
   }
 
   function addAppointment(form: NewAppointmentForm): void {
-    const endHour = parseInt(form.startTime.split(':')[0])
-    const endMin = parseInt(form.startTime.split(':')[1]) + 30
-    const endTime = `${String(endHour + Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`
-
     appointments.value.push({
       id: `apt-${Date.now()}`,
-      petId: '',
       ...form,
-      endTime,
+      petId: form.petId ?? '',
+      endTime: getEndTime(form.startTime),
       status: 'scheduled',
     })
   }
 
-  return { appointments, selectedDate, viewMode, appointmentsForSelectedDate, navigateDate, addAppointment }
+  function updateAppointment(id: string, form: NewAppointmentForm): void {
+    const index = appointments.value.findIndex((appointment) => appointment.id === id)
+    if (index === -1) return
+
+    const current = appointments.value[index]
+    if (current.status === 'completed' || current.status === 'cancelled') return
+
+    appointments.value[index] = {
+      ...current,
+      ...form,
+      endTime: getEndTime(form.startTime),
+    }
+  }
+
+  function cancelAppointment(id: string): void {
+    const appointment = appointments.value.find((item) => item.id === id)
+    if (!appointment) return
+    if (appointment.status === 'completed' || appointment.status === 'cancelled') return
+
+    appointment.status = 'cancelled'
+  }
+
+  function rescheduleAppointment(id: string, date: string, startTime?: string): void {
+    const appointment = appointments.value.find((item) => item.id === id)
+    if (!appointment) return
+    if (appointment.status === 'completed' || appointment.status === 'cancelled') return
+
+    appointment.date = date
+
+    if (startTime) {
+      appointment.startTime = startTime
+      appointment.endTime = getEndTime(startTime)
+    }
+  }
+
+  return {
+    appointments,
+    selectedDate,
+    viewMode,
+    appointmentsForSelectedDate,
+    navigateDate,
+    addAppointment,
+    updateAppointment,
+    cancelAppointment,
+    rescheduleAppointment,
+  }
 })

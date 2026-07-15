@@ -34,6 +34,8 @@ async function handleLogout() {
     <!-- Page title -->
     <h1 class="text-heading-sm font-semibold text-content">{{ pageTitle }}</h1>
 
+    <div id="page-header-actions" class="flex items-center gap-3" />
+
     <div class="flex-1" />
 
     <!-- Search -->

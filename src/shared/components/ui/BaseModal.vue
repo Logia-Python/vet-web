@@ -45,12 +45,15 @@ function close() {
           role="dialog"
           aria-modal="true"
           :aria-labelledby="props.title ? 'modal-title' : undefined"
-          :class="['relative w-full rounded-2xl bg-surface shadow-xl', sizeClasses[props.size]]"
+          :class="[
+            'relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-2xl bg-surface shadow-xl',
+            sizeClasses[props.size],
+          ]"
         >
           <!-- Header -->
           <div
             v-if="props.title || $slots.header"
-            class="flex items-center justify-between border-b border-border p-6"
+            class="flex shrink-0 items-center justify-between border-b border-border p-4 sm:p-6"
           >
             <slot name="header">
               <h2 id="modal-title" class="text-heading-md text-content">{{ props.title }}</h2>
@@ -65,14 +68,14 @@ function close() {
           </div>
 
           <!-- Body -->
-          <div class="p-6">
+          <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
             <slot />
           </div>
 
           <!-- Footer -->
           <div
             v-if="$slots.footer"
-            class="flex justify-end gap-3 border-t border-border p-6"
+            class="flex shrink-0 flex-wrap justify-end gap-3 border-t border-border bg-surface p-4 sm:p-6"
           >
             <slot name="footer" />
           </div>

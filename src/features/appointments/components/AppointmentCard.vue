@@ -1,49 +1,101 @@
 <script setup lang="ts">
-import BaseBadge from '@/shared/components/ui/BaseBadge.vue'
+import { computed } from 'vue'
+import AppIcon from '@/shared/components/ui/AppIcon.vue'
+import {
+  APPOINTMENT_STATUS_CARD_CONFIG,
+  APPOINTMENT_TYPE_LABEL,
+  SERVICE_ICON_BY_TYPE,
+  canModifyAppointment,
+} from '../display'
 import type { Appointment } from '../types'
 
 interface Props {
   appointment: Appointment
+  compact?: boolean
+  draggable?: boolean
 }
 
-defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  compact: false,
+  draggable: true,
+})
 
-type BadgeVariant = 'default' | 'success' | 'warning' | 'error' | 'info'
+const emit = defineEmits<{
+  select: [appointment: Appointment]
+  dragStart: [appointment: Appointment, event: DragEvent]
+}>()
 
-const typeLabel: Record<Appointment['type'], string> = {
-  consulta:  'Consulta',
-  vacuna:    'Vacuna',
-  cirugia:   'Cirugía',
-  control:   'Control',
-  emergencia: 'Emergencia',
-}
+const cfg = computed(() => APPOINTMENT_STATUS_CARD_CONFIG[props.appointment.status])
+const serviceIcon = computed(() => SERVICE_ICON_BY_TYPE[props.appointment.type] ?? 'calendar')
+const canDrag = computed(
+  () => props.draggable && canModifyAppointment(props.appointment),
+)
 
-const statusVariant: Record<Appointment['status'], BadgeVariant> = {
-  'scheduled':   'info',
-  'in-progress': 'warning',
-  'completed':   'success',
-  'cancelled':   'error',
-}
+function handleDragStart(event: DragEvent) {
+  if (!canDrag.value) {
+    event.preventDefault()
+    return
+  }
 
-const statusLabel: Record<Appointment['status'], string> = {
-  'scheduled':   'Programada',
-  'in-progress': 'En curso',
-  'completed':   'Completada',
-  'cancelled':   'Cancelada',
+  event.dataTransfer?.setData('text/plain', props.appointment.id)
+  event.dataTransfer?.setData('application/x-appointment-id', props.appointment.id)
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'
+  emit('dragStart', props.appointment, event)
 }
 </script>
 
 <template>
-  <div
-    class="flex flex-col gap-1 rounded-lg border-l-4 border-primary-600 bg-primary-50 px-3 py-2 shadow-sm"
+  <button
+    type="button"
+    :draggable="canDrag"
+    :class="[
+      'flex w-full items-center gap-3 rounded-xl text-left shadow-sm',
+      'transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-1',
+      props.compact ? 'px-2.5 py-2' : 'px-3.5 py-3',
+      cfg.card,
+      canDrag ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
+      props.appointment.status === 'cancelled' && 'opacity-70',
+    ]"
+    @click="emit('select', props.appointment)"
+    @dragstart="handleDragStart"
   >
-    <div class="flex items-center justify-between gap-2">
-      <p class="text-body-sm font-semibold text-content">{{ appointment.petName }}</p>
-      <BaseBadge :variant="statusVariant[appointment.status]" class="shrink-0">
-        {{ statusLabel[appointment.status] }}
-      </BaseBadge>
+    <div
+      :class="[
+        'flex size-8 shrink-0 items-center justify-center rounded-lg',
+        cfg.icon,
+      ]"
+    >
+      <AppIcon :name="serviceIcon" size="sm" />
     </div>
-    <p class="text-body-sm text-content-muted">{{ typeLabel[appointment.type] }}</p>
-    <p class="text-body-sm text-content-muted">{{ appointment.vetName }}</p>
-  </div>
+
+    <div class="min-w-0 flex-1">
+      <p :class="['truncate text-body-sm font-medium leading-none', cfg.name]">
+        {{ props.appointment.petName }}
+      </p>
+
+      <div :class="['mt-1 flex min-w-0 items-center gap-2.5 text-body-sm', cfg.meta]">
+        <span class="flex min-w-0 items-center gap-1">
+          <AppIcon :name="serviceIcon" size="xs" class="shrink-0" />
+          <span class="truncate">{{ APPOINTMENT_TYPE_LABEL[props.appointment.type] }}</span>
+        </span>
+
+        <span v-if="!props.compact" class="flex min-w-0 items-center gap-1">
+          <AppIcon name="user" size="xs" class="shrink-0" />
+          <span class="truncate">{{ props.appointment.vetName }}</span>
+        </span>
+      </div>
+    </div>
+
+    <span
+      v-if="!props.compact"
+      :class="[
+        'ml-auto flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5',
+        'text-body-sm font-medium',
+        cfg.badge,
+      ]"
+    >
+      <AppIcon :name="cfg.badgeIcon" size="xs" />
+      {{ cfg.label }}
+    </span>
+  </button>
 </template>
