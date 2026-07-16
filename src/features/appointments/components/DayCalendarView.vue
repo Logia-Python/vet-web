@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import AppointmentCard from './AppointmentCard.vue'
 import {
-  createDate,
   createTimeSlots,
   timeToMinutes,
   toDateKey,
@@ -23,7 +22,6 @@ const emit = defineEmits<{
 }>()
 
 const timeSlots = createTimeSlots()
-const selectedDate = computed(() => createDate(props.date))
 const todayKey = computed(() => toDateKey(new Date()))
 const currentWindow = computed<TimeWindow>(() => {
   const now = new Date()
