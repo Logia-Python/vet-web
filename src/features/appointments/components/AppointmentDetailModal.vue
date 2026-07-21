@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import BaseBadge from '@/shared/components/ui/BaseBadge.vue'
 import BaseButton from '@/shared/components/ui/BaseButton.vue'
 import BaseModal from '@/shared/components/ui/BaseModal.vue'
@@ -47,6 +48,15 @@ const formattedDate = computed(() => {
   })
 })
 
+const petRoute = computed(() => {
+  if (!props.appointment) return { name: 'pets' }
+
+  return {
+    name: 'pets',
+    query: { petId: props.appointment.petId },
+  }
+})
+
 function close() {
   emit('update:modelValue', false)
 }
@@ -62,7 +72,15 @@ function close() {
     <div v-if="appointment" class="flex flex-col gap-5">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p class="text-heading-md text-content">{{ appointment.petName }}</p>
+          <RouterLink
+            v-if="appointment.petId"
+            :to="petRoute"
+            class="text-heading-md text-content underline-offset-4 transition-colors hover:text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
+            @click="close"
+          >
+            {{ appointment.petName }}
+          </RouterLink>
+          <p v-else class="text-heading-md text-content">{{ appointment.petName }}</p>
           <p class="text-body-md text-content-muted">{{ appointment.ownerName }}</p>
         </div>
 
@@ -113,16 +131,25 @@ function close() {
       </div>
 
       <p v-if="!canModify" class="rounded-lg bg-zinc-50 px-3 py-2 text-body-sm text-content-muted">
-        Esta cita ya esta {{ APPOINTMENT_STATUS_LABEL[appointment.status].toLowerCase() }} y no puede editarse ni cancelarse.
+        Esta cita ya esta {{ APPOINTMENT_STATUS_LABEL[appointment.status].toLowerCase() }} y no
+        puede editarse ni cancelarse.
       </p>
     </div>
 
     <template #footer>
       <BaseButton variant="secondary" @click="close">Cerrar</BaseButton>
-      <BaseButton v-if="appointment && canModify" variant="secondary" @click="emit('edit', appointment)">
+      <BaseButton
+        v-if="appointment && canModify"
+        variant="secondary"
+        @click="emit('edit', appointment)"
+      >
         Editar
       </BaseButton>
-      <BaseButton v-if="appointment && canModify" variant="danger" @click="emit('cancel', appointment)">
+      <BaseButton
+        v-if="appointment && canModify"
+        variant="danger"
+        @click="emit('cancel', appointment)"
+      >
         Cancelar cita
       </BaseButton>
       <BaseButton

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import AppIcon from '@/shared/components/ui/AppIcon.vue'
 import {
   APPOINTMENT_STATUS_CARD_CONFIG,
@@ -27,9 +28,11 @@ const emit = defineEmits<{
 
 const cfg = computed(() => APPOINTMENT_STATUS_CARD_CONFIG[props.appointment.status])
 const serviceIcon = computed(() => SERVICE_ICON_BY_TYPE[props.appointment.type] ?? 'calendar')
-const canDrag = computed(
-  () => props.draggable && canModifyAppointment(props.appointment),
-)
+const canDrag = computed(() => props.draggable && canModifyAppointment(props.appointment))
+const petRoute = computed(() => ({
+  name: 'pets',
+  query: { petId: props.appointment.petId },
+}))
 
 function handleDragStart(event: DragEvent) {
   if (!canDrag.value) {
@@ -42,11 +45,18 @@ function handleDragStart(event: DragEvent) {
   if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'
   emit('dragStart', props.appointment, event)
 }
+
+function handleSelectFromKeyboard(event: KeyboardEvent) {
+  if (event.target !== event.currentTarget) return
+  emit('select', props.appointment)
+}
 </script>
 
 <template>
-  <button
-    type="button"
+  <article
+    role="button"
+    tabindex="0"
+    :aria-label="`Ver detalle de cita de ${props.appointment.petName}`"
     :draggable="canDrag"
     :class="[
       'flex w-full items-center gap-3 rounded-xl text-left shadow-sm',
@@ -57,19 +67,29 @@ function handleDragStart(event: DragEvent) {
       props.appointment.status === 'cancelled' && 'opacity-70',
     ]"
     @click="emit('select', props.appointment)"
+    @keydown.enter="handleSelectFromKeyboard"
+    @keydown.space.prevent="handleSelectFromKeyboard"
     @dragstart="handleDragStart"
   >
-    <div
-      :class="[
-        'flex size-8 shrink-0 items-center justify-center rounded-lg',
-        cfg.icon,
-      ]"
-    >
+    <div :class="['flex size-8 shrink-0 items-center justify-center rounded-lg', cfg.icon]">
       <AppIcon :name="serviceIcon" size="sm" />
     </div>
 
     <div class="min-w-0 flex-1">
-      <p :class="['truncate text-body-sm font-medium leading-none', cfg.name]">
+      <RouterLink
+        v-if="props.appointment.petId"
+        :to="petRoute"
+        :class="[
+          'inline-block max-w-full truncate text-body-sm font-medium leading-none underline-offset-2 hover:underline',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600',
+          cfg.name,
+        ]"
+        @click.stop
+        @keydown.stop
+      >
+        {{ props.appointment.petName }}
+      </RouterLink>
+      <p v-else :class="['truncate text-body-sm font-medium leading-none', cfg.name]">
         {{ props.appointment.petName }}
       </p>
 
@@ -97,5 +117,5 @@ function handleDragStart(event: DragEvent) {
       <AppIcon :name="cfg.badgeIcon" size="xs" />
       {{ cfg.label }}
     </span>
-  </button>
+  </article>
 </template>
