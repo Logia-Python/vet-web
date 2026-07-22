@@ -24,6 +24,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: boolean]
   edit: [appointment: Appointment]
   cancel: [appointment: Appointment]
+  manage: [appointment: Appointment]
   rescheduleNew: [appointment: Appointment]
 }>()
 
@@ -35,6 +36,11 @@ const canModify = computed(() => {
 const canScheduleAgain = computed(() => {
   if (!props.appointment) return false
   return props.appointment.status === 'completed' || props.appointment.status === 'cancelled'
+})
+
+const canManage = computed(() => {
+  if (!props.appointment) return false
+  return props.appointment.status === 'scheduled' || props.appointment.status === 'in-progress'
 })
 
 const formattedDate = computed(() => {
@@ -144,6 +150,13 @@ function close() {
         @click="emit('edit', appointment)"
       >
         Editar
+      </BaseButton>
+      <BaseButton
+        v-if="appointment && canManage"
+        variant="primary"
+        @click="emit('manage', appointment)"
+      >
+        Gestionar cita
       </BaseButton>
       <BaseButton
         v-if="appointment && canModify"

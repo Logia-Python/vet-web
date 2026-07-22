@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '@/shared/components/ui/AppIcon.vue'
 
-type Size = 'sm' | 'md' | 'lg' | 'xl'
+type Size = 'sm' | 'md' | 'lg' | 'xl' | '2xl'
 
 interface Props {
   modelValue: boolean
@@ -10,6 +10,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  title: undefined,
   size: 'md',
 })
 
@@ -22,6 +23,7 @@ const sizeClasses: Record<Size, string> = {
   md: 'max-w-md',
   lg: 'max-w-lg',
   xl: 'max-w-xl',
+  '2xl': 'max-w-4xl',
 }
 
 function close() {

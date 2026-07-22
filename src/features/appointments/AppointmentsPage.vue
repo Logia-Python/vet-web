@@ -6,9 +6,15 @@ import BaseSelect from '@/shared/components/ui/BaseSelect.vue'
 import AppIcon from '@/shared/components/ui/AppIcon.vue'
 import CalendarGrid from './components/CalendarGrid.vue'
 import AppointmentDetailModal from './components/AppointmentDetailModal.vue'
+import AppointmentManagementModal from './components/AppointmentManagementModal.vue'
 import NewAppointmentModal from './components/NewAppointmentModal.vue'
 import { useAppointmentsStore } from './store'
-import type { Appointment, AppointmentStatus, NewAppointmentForm } from './types'
+import type {
+  Appointment,
+  AppointmentProcedureManagement,
+  AppointmentStatus,
+  NewAppointmentForm,
+} from './types'
 
 type StatusFilter = 'all' | AppointmentStatus
 
@@ -23,7 +29,9 @@ const showModal = ref(false)
 const showDetailModal = ref(false)
 const showDatePicker = ref(false)
 const showRescheduleModal = ref(false)
+const showManagementModal = ref(false)
 const selectedAppointmentId = ref<string | null>(null)
+const managementAppointmentId = ref<string | null>(null)
 const editingAppointmentId = ref<string | null>(null)
 const scheduleAgainAppointment = ref<Appointment | null>(null)
 const pendingReschedule = ref<ReschedulePayload | null>(null)
@@ -51,23 +59,43 @@ const statusPillClasses: Record<StatusFilter, string> = {
 
 const inactivePillClass = 'bg-white border-[#F0D0B8] text-[#A06040] hover:bg-[#FFF7F0]'
 
-const selectedAppointment = computed(() =>
-  store.appointments.find((appointment) => appointment.id === selectedAppointmentId.value) ?? null,
+const selectedAppointment = computed(
+  () =>
+    store.appointments.find((appointment) => appointment.id === selectedAppointmentId.value) ??
+    null,
 )
 
-const editingAppointment = computed(() =>
-  store.appointments.find((appointment) => appointment.id === editingAppointmentId.value) ?? null,
+const editingAppointment = computed(
+  () =>
+    store.appointments.find((appointment) => appointment.id === editingAppointmentId.value) ?? null,
 )
 
-const appointmentForForm = computed(() => editingAppointment.value ?? scheduleAgainAppointment.value)
+const managementAppointment = computed(
+  () =>
+    store.appointments.find((appointment) => appointment.id === managementAppointmentId.value) ??
+    null,
+)
+
+const savedManagementForm = computed(() => {
+  if (!managementAppointmentId.value) return null
+
+  return store.getProcedureManagementForm(managementAppointmentId.value)
+})
+
+const appointmentForForm = computed(
+  () => editingAppointment.value ?? scheduleAgainAppointment.value,
+)
 const appointmentFormMode = computed(() => {
   if (editingAppointmentId.value) return 'edit'
   if (scheduleAgainAppointment.value) return 'schedule-again'
   return 'create'
 })
 
-const rescheduleAppointment = computed(() =>
-  store.appointments.find((appointment) => appointment.id === pendingReschedule.value?.appointmentId) ?? null,
+const rescheduleAppointment = computed(
+  () =>
+    store.appointments.find(
+      (appointment) => appointment.id === pendingReschedule.value?.appointmentId,
+    ) ?? null,
 )
 
 function createDate(date: string): Date {
@@ -157,7 +185,8 @@ const filteredAppointments = computed(() =>
   periodAppointments.value.filter((appointment) => {
     const matchesStatus = statusFilter.value === 'all' || appointment.status === statusFilter.value
     const matchesDoctor = doctorFilter.value === 'all' || appointment.vetName === doctorFilter.value
-    const matchesPatient = patientFilter.value === 'all' || appointment.petName === patientFilter.value
+    const matchesPatient =
+      patientFilter.value === 'all' || appointment.petName === patientFilter.value
 
     return matchesStatus && matchesDoctor && matchesPatient
   }),
@@ -300,6 +329,16 @@ function handleScheduleAgain(appointment: Appointment) {
   showModal.value = true
 }
 
+function handleManageAppointment(appointment: Appointment) {
+  managementAppointmentId.value = appointment.id
+  showDetailModal.value = false
+  showManagementModal.value = true
+}
+
+function handleSaveManagementForm(form: AppointmentProcedureManagement) {
+  store.saveProcedureManagementForm(form)
+}
+
 function handleRescheduleAppointment(payload: {
   appointmentId: string
   date: string
@@ -416,7 +455,9 @@ onUnmounted(() => {
           v-if="isCurrentDayView"
           class="flex w-full max-w-2xl items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 shadow-sm"
         >
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700"
+          >
             <AppIcon name="clock" size="md" />
           </div>
 
@@ -430,9 +471,7 @@ onUnmounted(() => {
                 {{ nowAppointments.length }} en foco - Proxima: {{ nextNowAppointment.startTime }}
                 {{ nextNowAppointment.petName }} con {{ nextNowAppointment.vetName }}
               </template>
-              <template v-else>
-                Sin citas en las proximas 2 horas
-              </template>
+              <template v-else> Sin citas en las proximas 2 horas </template>
             </p>
           </div>
         </div>
@@ -468,17 +507,9 @@ onUnmounted(() => {
       </div>
 
       <div class="grid gap-3 md:grid-cols-2">
-        <BaseSelect
-          v-model="doctorFilter"
-          label="Doctor"
-          :options="doctorOptions"
-        />
+        <BaseSelect v-model="doctorFilter" label="Doctor" :options="doctorOptions" />
 
-        <BaseSelect
-          v-model="patientFilter"
-          label="Paciente"
-          :options="patientOptions"
-        />
+        <BaseSelect v-model="patientFilter" label="Paciente" :options="patientOptions" />
       </div>
     </div>
 
@@ -506,7 +537,15 @@ onUnmounted(() => {
       :appointment="selectedAppointment"
       @edit="handleEditAppointment"
       @cancel="handleCancelAppointment"
+      @manage="handleManageAppointment"
       @reschedule-new="handleScheduleAgain"
+    />
+
+    <AppointmentManagementModal
+      v-model="showManagementModal"
+      :appointment="managementAppointment"
+      :saved-form="savedManagementForm"
+      @save="handleSaveManagementForm"
     />
 
     <BaseModal
@@ -527,7 +566,14 @@ onUnmounted(() => {
           <div class="rounded-lg border border-border bg-zinc-50 p-3">
             <p class="text-label text-content-muted">Horario actual</p>
             <p class="text-body-md font-medium text-content">
-              {{ createDate(rescheduleAppointment.date).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) }}
+              {{
+                createDate(rescheduleAppointment.date).toLocaleDateString('es-CO', {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })
+              }}
             </p>
             <p class="text-body-sm text-content-muted">
               {{ rescheduleAppointment.startTime }} - {{ rescheduleAppointment.endTime }}
@@ -536,7 +582,9 @@ onUnmounted(() => {
 
           <div class="rounded-lg border border-primary-200 bg-primary-50 p-3">
             <p class="text-label text-primary-700">Nuevo horario</p>
-            <p class="text-body-md font-medium capitalize text-primary-900">{{ pendingDateLabel }}</p>
+            <p class="text-body-md font-medium capitalize text-primary-900">
+              {{ pendingDateLabel }}
+            </p>
             <p class="text-body-sm text-primary-700">{{ pendingTimeLabel }}</p>
           </div>
         </div>
