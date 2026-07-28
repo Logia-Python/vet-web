@@ -8,6 +8,15 @@ export interface ReschedulePayload {
   startTime?: string
 }
 
+export interface PatientHistoryRecord {
+  id: string
+  date: string
+  vetName: string
+  diagnosis: string
+  treatment: string
+  notes: string
+}
+
 export interface Appointment {
   id: string
   petId: string

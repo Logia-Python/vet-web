@@ -4,6 +4,7 @@ import BaseButton from '@/shared/components/ui/BaseButton.vue'
 import BaseModal from '@/shared/components/ui/BaseModal.vue'
 import BaseSelect from '@/shared/components/ui/BaseSelect.vue'
 import AppIcon from '@/shared/components/ui/AppIcon.vue'
+import { usePetsStore } from '@/features/pets/store'
 import CalendarGrid from './components/CalendarGrid.vue'
 import AppointmentDetailModal from './components/AppointmentDetailModal.vue'
 import AppointmentManagementModal from './components/AppointmentManagementModal.vue'
@@ -14,6 +15,7 @@ import type {
   AppointmentProcedureManagement,
   AppointmentStatus,
   NewAppointmentForm,
+  PatientHistoryRecord,
 } from './types'
 
 type StatusFilter = 'all' | AppointmentStatus
@@ -25,6 +27,7 @@ interface ReschedulePayload {
 }
 
 const store = useAppointmentsStore()
+const petsStore = usePetsStore()
 const showModal = ref(false)
 const showDetailModal = ref(false)
 const showDatePicker = ref(false)
@@ -80,6 +83,20 @@ const savedManagementForm = computed(() => {
   if (!managementAppointmentId.value) return null
 
   return store.getProcedureManagementForm(managementAppointmentId.value)
+})
+
+const managementHistoryRecords = computed<PatientHistoryRecord[]>(() => {
+  const appointment = managementAppointment.value
+  if (!appointment?.petId) return []
+
+  return petsStore.getRecordsForPet(appointment.petId).map((record) => ({
+    id: record.id,
+    date: record.date,
+    vetName: record.vetName,
+    diagnosis: record.diagnosis,
+    treatment: record.treatment,
+    notes: record.notes,
+  }))
 })
 
 const appointmentForForm = computed(
@@ -544,6 +561,7 @@ onUnmounted(() => {
     <AppointmentManagementModal
       v-model="showManagementModal"
       :appointment="managementAppointment"
+      :history-records="managementHistoryRecords"
       :saved-form="savedManagementForm"
       @save="handleSaveManagementForm"
     />

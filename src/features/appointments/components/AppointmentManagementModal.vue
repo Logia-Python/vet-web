@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import AppIcon from '@/shared/components/ui/AppIcon.vue'
 import BaseButton from '@/shared/components/ui/BaseButton.vue'
 import BaseModal from '@/shared/components/ui/BaseModal.vue'
 import ConsultationProcedureSection from './management/ConsultationProcedureSection.vue'
+import PatientHistoryPanel from './management/PatientHistoryPanel.vue'
 import ProcedureBasicsSection from './management/ProcedureBasicsSection.vue'
 import ProcedureTextEntrySection from './management/ProcedureTextEntrySection.vue'
 import SurgeryProcedureSection from './management/SurgeryProcedureSection.vue'
@@ -14,12 +16,13 @@ import {
   hasValidSurgeryProcedure,
   normalizeProcedureForm,
 } from '../procedureManagement'
-import type { Appointment, AppointmentProcedureManagement } from '../types'
+import type { Appointment, AppointmentProcedureManagement, PatientHistoryRecord } from '../types'
 
 interface Props {
   modelValue: boolean
   appointment: Appointment | null
   savedForm: AppointmentProcedureManagement | null
+  historyRecords: PatientHistoryRecord[]
 }
 
 const props = defineProps<Props>()
@@ -31,6 +34,8 @@ const emit = defineEmits<{
 
 const form = ref<AppointmentProcedureManagement | null>(null)
 const attemptedSubmit = ref(false)
+const isHistoryPanelOpen = ref(true)
+const isMobileHistoryModalOpen = ref(false)
 
 const isConsultation = computed(() => props.appointment?.type === 'consulta')
 const isVaccination = computed(() => props.appointment?.type === 'vacuna')
@@ -59,6 +64,8 @@ watch(
       ? normalizeProcedureForm(props.savedForm, props.appointment)
       : createEmptyProcedureForm(props.appointment)
     attemptedSubmit.value = false
+    isHistoryPanelOpen.value = true
+    isMobileHistoryModalOpen.value = false
   },
   { immediate: true },
 )
@@ -82,56 +89,123 @@ function handleSave(): void {
   <BaseModal
     :model-value="modelValue"
     title="Gestión del procedimiento"
-    size="2xl"
+    title-id="appointment-management-title"
+    size="3xl"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <form v-if="appointment && form" class="flex flex-col gap-6" @submit.prevent="handleSave">
-      <ProcedureBasicsSection v-model="form" :appointment="appointment" />
-
-      <ProcedureTextEntrySection
-        v-model="form.symptoms"
-        title="Síntomas reportados"
-        remove-label="Eliminar síntoma"
+    <template #companion>
+      <PatientHistoryPanel
+        v-if="isHistoryPanelOpen"
+        class="hidden w-80 shrink-0 self-stretch lg:flex xl:w-96"
+        :records="historyRecords"
+        closable
+        @close="isHistoryPanelOpen = false"
       />
-      <ProcedureTextEntrySection
-        v-model="form.relevantHistory"
-        title="Antecedentes relevantes"
-        remove-label="Eliminar antecedente"
-      />
-      <VitalSignsSection v-model="form.vitalSigns" />
+    </template>
 
-      <ConsultationProcedureSection
-        v-if="isConsultation"
-        v-model="form"
-        :diagnosis-error="diagnosisError"
-      />
+    <template #header>
+      <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3">
+        <h2 id="appointment-management-title" class="text-heading-md text-content">
+          Gestión del procedimiento
+        </h2>
 
-      <template v-else>
-        <ProcedureTextEntrySection
-          v-model="form.evaluationNotes"
-          title="Evaluación y diagnóstico"
-          remove-label="Eliminar evaluación"
-        />
-        <ProcedureTextEntrySection
-          v-model="form.treatmentNotes"
-          title="Tratamiento"
-          remove-label="Eliminar tratamiento"
-        />
-      </template>
+        <div class="hidden lg:block">
+          <BaseButton
+            type="button"
+            variant="secondary"
+            size="sm"
+            :aria-expanded="isHistoryPanelOpen"
+            @click="isHistoryPanelOpen = !isHistoryPanelOpen"
+          >
+            <AppIcon name="file-text" size="sm" />
+            {{ isHistoryPanelOpen ? 'Ocultar historial' : 'Ver historial' }}
+          </BaseButton>
+        </div>
 
-      <SurgeryProcedureSection v-if="isSurgery" v-model="form.surgery" :error="surgeryError" />
-      <VaccinationProcedureSection v-if="isVaccination" v-model="form.vaccination" />
+        <div class="lg:hidden">
+          <BaseButton
+            type="button"
+            variant="secondary"
+            size="sm"
+            @click="isMobileHistoryModalOpen = true"
+          >
+            <AppIcon name="file-text" size="sm" />
+            Ver historial
+          </BaseButton>
+        </div>
+      </div>
+    </template>
 
-      <ProcedureTextEntrySection
-        v-model="form.observations"
-        title="Observaciones"
-        remove-label="Eliminar observación"
-      />
-    </form>
+    <div v-if="appointment && form" class="flex flex-col gap-4">
+      <div class="min-w-0">
+        <form class="flex min-w-0 flex-col gap-6" @submit.prevent="handleSave">
+          <div>
+            <p class="text-body-sm text-content-muted">{{ appointment.petName }}</p>
+            <p class="text-heading-sm text-content">{{ appointment.ownerName }}</p>
+          </div>
+
+          <ProcedureBasicsSection v-model="form" :appointment="appointment" />
+
+          <ProcedureTextEntrySection
+            v-model="form.symptoms"
+            title="Síntomas reportados"
+            remove-label="Eliminar síntoma"
+          />
+          <ProcedureTextEntrySection
+            v-model="form.relevantHistory"
+            title="Antecedentes relevantes"
+            remove-label="Eliminar antecedente"
+          />
+          <VitalSignsSection v-model="form.vitalSigns" />
+
+          <ConsultationProcedureSection
+            v-if="isConsultation"
+            v-model="form"
+            :diagnosis-error="diagnosisError"
+          />
+
+          <template v-else>
+            <ProcedureTextEntrySection
+              v-model="form.evaluationNotes"
+              title="Evaluación y diagnóstico"
+              remove-label="Eliminar evaluación"
+            />
+            <ProcedureTextEntrySection
+              v-model="form.treatmentNotes"
+              title="Tratamiento"
+              remove-label="Eliminar tratamiento"
+            />
+          </template>
+
+          <SurgeryProcedureSection v-if="isSurgery" v-model="form.surgery" :error="surgeryError" />
+          <VaccinationProcedureSection v-if="isVaccination" v-model="form.vaccination" />
+
+          <ProcedureTextEntrySection
+            v-model="form.observations"
+            title="Observaciones"
+            remove-label="Eliminar observación"
+          />
+        </form>
+      </div>
+    </div>
 
     <template #footer>
       <BaseButton variant="secondary" @click="close">Cancelar</BaseButton>
       <BaseButton variant="primary" @click="handleSave">Guardar gestión</BaseButton>
     </template>
+  </BaseModal>
+
+  <BaseModal
+    :model-value="modelValue && isMobileHistoryModalOpen"
+    title="Historial del paciente"
+    title-id="appointment-history-title"
+    size="xl"
+    @update:model-value="isMobileHistoryModalOpen = $event"
+  >
+    <PatientHistoryPanel
+      class="min-h-72 border-0 bg-surface shadow-none"
+      :records="historyRecords"
+      :show-title="false"
+    />
   </BaseModal>
 </template>
