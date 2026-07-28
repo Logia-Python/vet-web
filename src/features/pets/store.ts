@@ -160,6 +160,21 @@ export const usePetsStore = defineStore('pets', () => {
     return medications.value.filter((m) => m.petId === petId)
   }
 
+  function upsertMedicalRecord(record: MedicalRecord): void {
+    const index = records.value.findIndex((item) => item.id === record.id)
+
+    if (index === -1) {
+      records.value.push(structuredClone(record))
+    } else {
+      records.value[index] = structuredClone(record)
+    }
+
+    const pet = pets.value.find((item) => item.id === record.petId)
+    if (pet && (!pet.lastVisit || record.date > pet.lastVisit)) {
+      pet.lastVisit = record.date
+    }
+  }
+
   return {
     pets,
     selectedPetId,
@@ -168,5 +183,6 @@ export const usePetsStore = defineStore('pets', () => {
     selectedPet,
     getRecordsForPet,
     getMedicationsForPet,
+    upsertMedicalRecord,
   }
 })

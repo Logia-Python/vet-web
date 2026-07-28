@@ -1,3 +1,5 @@
+import type { DetailSection } from '@/shared/types/detailSections'
+
 export type AppointmentStatus = 'scheduled' | 'in-progress' | 'completed' | 'cancelled'
 export type AppointmentType = 'consulta' | 'vacuna' | 'cirugia' | 'control' | 'emergencia'
 export type AppointmentViewMode = 'day' | 'week' | 'month'
@@ -15,6 +17,7 @@ export interface PatientHistoryRecord {
   diagnosis: string
   treatment: string
   notes: string
+  details?: DetailSection[]
 }
 
 export interface Appointment {

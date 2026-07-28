@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, toRaw } from 'vue'
 import { createDate, dateOffset, getEndTime, toDateKey } from './calendar'
 import type { Appointment, AppointmentProcedureManagement, NewAppointmentForm } from './types'
 
@@ -123,6 +123,7 @@ const MOCK_APPOINTMENTS: Appointment[] = [
 export const useAppointmentsStore = defineStore('appointments', () => {
   const appointments = ref<Appointment[]>(MOCK_APPOINTMENTS)
   const procedureManagementForms = ref<Record<string, AppointmentProcedureManagement>>({})
+  const procedureManagementDrafts = ref<Record<string, AppointmentProcedureManagement>>({})
   const selectedDate = ref<string>(todayStr)
   const viewMode = ref<'day' | 'week' | 'month'>('day')
 
@@ -191,19 +192,33 @@ export const useAppointmentsStore = defineStore('appointments', () => {
   function getProcedureManagementForm(
     appointmentId: string,
   ): AppointmentProcedureManagement | null {
-    const form = procedureManagementForms.value[appointmentId]
+    const form =
+      procedureManagementDrafts.value[appointmentId] ??
+      procedureManagementForms.value[appointmentId]
     if (!form) return null
 
-    return structuredClone(form)
+    return structuredClone(toRaw(form))
+  }
+
+  function saveProcedureManagementDraft(form: AppointmentProcedureManagement): void {
+    procedureManagementDrafts.value[form.appointmentId] = structuredClone(toRaw(form))
   }
 
   function saveProcedureManagementForm(form: AppointmentProcedureManagement): void {
-    procedureManagementForms.value[form.appointmentId] = structuredClone(form)
+    procedureManagementForms.value[form.appointmentId] = structuredClone(toRaw(form))
+    delete procedureManagementDrafts.value[form.appointmentId]
+
+    const appointment = appointments.value.find((item) => item.id === form.appointmentId)
+    if (!appointment) return
+    if (appointment.status !== 'scheduled' && appointment.status !== 'in-progress') return
+
+    appointment.status = 'completed'
   }
 
   return {
     appointments,
     procedureManagementForms,
+    procedureManagementDrafts,
     selectedDate,
     viewMode,
     appointmentsForSelectedDate,
@@ -213,6 +228,7 @@ export const useAppointmentsStore = defineStore('appointments', () => {
     cancelAppointment,
     rescheduleAppointment,
     getProcedureManagementForm,
+    saveProcedureManagementDraft,
     saveProcedureManagementForm,
   }
 })

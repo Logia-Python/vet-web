@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, toRaw, watch } from 'vue'
 import AppIcon from '@/shared/components/ui/AppIcon.vue'
 import BaseButton from '@/shared/components/ui/BaseButton.vue'
 import BaseModal from '@/shared/components/ui/BaseModal.vue'
@@ -21,7 +21,7 @@ import type { Appointment, AppointmentProcedureManagement, PatientHistoryRecord 
 interface Props {
   modelValue: boolean
   appointment: Appointment | null
-  savedForm: AppointmentProcedureManagement | null
+  initialForm: AppointmentProcedureManagement | null
   historyRecords: PatientHistoryRecord[]
 }
 
@@ -29,6 +29,7 @@ const props = defineProps<Props>()
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
+  'save-draft': [form: AppointmentProcedureManagement]
   save: [form: AppointmentProcedureManagement]
 }>()
 
@@ -56,12 +57,12 @@ const surgeryError = computed(() => {
 })
 
 watch(
-  () => [props.modelValue, props.appointment?.id, props.savedForm] as const,
+  () => [props.modelValue, props.appointment?.id, props.initialForm] as const,
   () => {
     if (!props.modelValue || !props.appointment) return
 
-    form.value = props.savedForm
-      ? normalizeProcedureForm(props.savedForm, props.appointment)
+    form.value = props.initialForm
+      ? normalizeProcedureForm(props.initialForm, props.appointment)
       : createEmptyProcedureForm(props.appointment)
     attemptedSubmit.value = false
     isHistoryPanelOpen.value = true
@@ -70,8 +71,21 @@ watch(
   { immediate: true },
 )
 
-function close(): void {
+function closeWithDraft(): void {
+  if (form.value) {
+    emit('save-draft', structuredClone(toRaw(form.value)))
+  }
+
   emit('update:modelValue', false)
+}
+
+function handleVisibilityChange(value: boolean): void {
+  if (!value) {
+    closeWithDraft()
+    return
+  }
+
+  emit('update:modelValue', true)
 }
 
 function handleSave(): void {
@@ -80,8 +94,8 @@ function handleSave(): void {
   if (isConsultation.value && !hasConsultationDiagnosis(form.value)) return
   if (isSurgery.value && !hasValidSurgeryProcedure(form.value)) return
 
-  emit('save', structuredClone(form.value))
-  close()
+  emit('save', structuredClone(toRaw(form.value)))
+  emit('update:modelValue', false)
 }
 </script>
 
@@ -91,7 +105,7 @@ function handleSave(): void {
     title="Gestión del procedimiento"
     title-id="appointment-management-title"
     size="3xl"
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="handleVisibilityChange"
   >
     <template #companion>
       <PatientHistoryPanel
@@ -190,8 +204,8 @@ function handleSave(): void {
     </div>
 
     <template #footer>
-      <BaseButton variant="secondary" @click="close">Cancelar</BaseButton>
-      <BaseButton variant="primary" @click="handleSave">Guardar gestión</BaseButton>
+      <BaseButton variant="secondary" @click="closeWithDraft">Cancelar</BaseButton>
+      <BaseButton variant="primary" @click="handleSave">Gestionar procedimiento</BaseButton>
     </template>
   </BaseModal>
 

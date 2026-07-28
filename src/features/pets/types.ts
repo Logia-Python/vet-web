@@ -1,3 +1,5 @@
+import type { DetailSection } from '@/shared/types/detailSections'
+
 export type PetSpecies = 'perro' | 'gato' | 'conejo' | 'ave' | 'otro'
 export type PetSex = 'macho' | 'hembra'
 export type HospitalizationStatus = 'stable' | 'critical' | 'observation'
@@ -27,6 +29,7 @@ export interface MedicalRecord {
   diagnosis: string
   treatment: string
   notes: string
+  details?: DetailSection[]
 }
 
 export interface Medication {

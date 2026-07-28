@@ -9,6 +9,7 @@ import CalendarGrid from './components/CalendarGrid.vue'
 import AppointmentDetailModal from './components/AppointmentDetailModal.vue'
 import AppointmentManagementModal from './components/AppointmentManagementModal.vue'
 import NewAppointmentModal from './components/NewAppointmentModal.vue'
+import { createPatientHistoryRecord } from './procedureHistory'
 import { useAppointmentsStore } from './store'
 import type {
   Appointment,
@@ -79,7 +80,7 @@ const managementAppointment = computed(
     null,
 )
 
-const savedManagementForm = computed(() => {
+const managementForm = computed(() => {
   if (!managementAppointmentId.value) return null
 
   return store.getProcedureManagementForm(managementAppointmentId.value)
@@ -96,6 +97,7 @@ const managementHistoryRecords = computed<PatientHistoryRecord[]>(() => {
     diagnosis: record.diagnosis,
     treatment: record.treatment,
     notes: record.notes,
+    details: record.details,
   }))
 })
 
@@ -354,6 +356,20 @@ function handleManageAppointment(appointment: Appointment) {
 
 function handleSaveManagementForm(form: AppointmentProcedureManagement) {
   store.saveProcedureManagementForm(form)
+  showManagementModal.value = false
+
+  const appointment = managementAppointment.value
+  if (!appointment?.petId) return
+
+  petsStore.upsertMedicalRecord({
+    ...createPatientHistoryRecord(appointment, form),
+    petId: appointment.petId,
+  })
+}
+
+function handleSaveManagementDraft(form: AppointmentProcedureManagement) {
+  store.saveProcedureManagementDraft(form)
+  showManagementModal.value = false
 }
 
 function handleRescheduleAppointment(payload: {
@@ -562,7 +578,8 @@ onUnmounted(() => {
       v-model="showManagementModal"
       :appointment="managementAppointment"
       :history-records="managementHistoryRecords"
-      :saved-form="savedManagementForm"
+      :initial-form="managementForm"
+      @save-draft="handleSaveManagementDraft"
       @save="handleSaveManagementForm"
     />
 

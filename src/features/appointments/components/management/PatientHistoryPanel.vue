@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AppIcon from '@/shared/components/ui/AppIcon.vue'
+import RecordDetailSections from '@/shared/components/RecordDetailSections.vue'
 import type { PatientHistoryRecord } from '../../types'
 
 interface Props {
@@ -109,7 +110,9 @@ function toggleRecord(recordId: string): void {
           </button>
 
           <div v-if="isExpanded(record.id)" class="border-t border-border p-3">
-            <dl class="grid gap-3">
+            <RecordDetailSections v-if="record.details?.length" :sections="record.details" />
+
+            <dl v-else class="grid gap-3">
               <div>
                 <dt class="text-label text-content-muted">Fecha</dt>
                 <dd class="text-body-sm text-content">{{ formatDate(record.date) }}</dd>
