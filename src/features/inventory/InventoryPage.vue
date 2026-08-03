@@ -7,11 +7,15 @@ import BaseTable from '@/shared/components/ui/BaseTable.vue'
 import AppIcon from '@/shared/components/ui/AppIcon.vue'
 import StatCard from '@/features/dashboard/components/StatCard.vue'
 import NewInventoryItemModal from './components/NewInventoryItemModal.vue'
+import UseInventoryItemModal from './components/UseInventoryItemModal.vue'
 import { useInventoryStore } from './store'
-import type { InventoryCategory, InventoryStatus } from './types'
+import type { InventoryCategory, InventoryItem } from './types'
 
 const store = useInventoryStore()
 const showAddItemModal = ref(false)
+const editingItem = ref<InventoryItem | null>(null)
+const usageItem = ref<InventoryItem | null>(null)
+const showUsageModal = ref(false)
 
 interface NewInventoryItemForm {
   name: string
@@ -20,7 +24,6 @@ interface NewInventoryItemForm {
   currentStock: number
   minStock: number
   unit: string
-  status: InventoryStatus
   expiryDate: string
 }
 
@@ -32,9 +35,44 @@ function handleAddItem(form: NewInventoryItemForm) {
     currentStock: form.currentStock,
     minStock: form.minStock,
     unit: form.unit,
-    status: form.status,
     expiryDate: form.expiryDate || null,
   })
+}
+
+function handleUpdateItem(id: string, form: NewInventoryItemForm) {
+  store.updateItem(id, {
+    name: form.name,
+    category: form.category,
+    sku: form.sku,
+    currentStock: form.currentStock,
+    minStock: form.minStock,
+    unit: form.unit,
+    expiryDate: form.expiryDate || null,
+  })
+  editingItem.value = null
+}
+
+function openEditModal(item: InventoryItem) {
+  editingItem.value = item
+  showAddItemModal.value = true
+}
+
+function openUsageModal(item: InventoryItem) {
+  usageItem.value = item
+  showUsageModal.value = true
+}
+
+function handleUseItem(id: string, quantity: number) {
+  store.useItem(id, quantity)
+  usageItem.value = null
+}
+
+function handleQuickIncrease(item: InventoryItem) {
+  store.restockItem(item.id, 1)
+}
+
+function handleQuickDecrease(item: InventoryItem) {
+  store.useItem(item.id, 1)
 }
 
 const tableHeaders = ['Producto', 'Categoría', 'Stock', 'Estado', 'Vencimiento', '']
@@ -124,8 +162,17 @@ const summaryStats = computed(() => [
 
     <NewInventoryItemModal
       :model-value="showAddItemModal"
+      :edit-item="editingItem"
       @update:model-value="showAddItemModal = $event"
       @confirm="handleAddItem"
+      @update="handleUpdateItem"
+    />
+
+    <UseInventoryItemModal
+      :model-value="showUsageModal"
+      :item="usageItem"
+      @update:model-value="showUsageModal = $event"
+      @confirm="handleUseItem"
     />
 
     <!-- Table -->
@@ -160,7 +207,7 @@ const summaryStats = computed(() => [
         <!-- Expiry -->
         <td class="px-4 py-3">
           <p v-if="item.expiryDate" class="text-body-sm text-content">
-            {{ new Date(item.expiryDate).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) }}
+            {{ new Date(item.expiryDate + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) }}
           </p>
           <p v-else class="text-body-sm text-content-muted">—</p>
         </td>
@@ -169,9 +216,27 @@ const summaryStats = computed(() => [
         <td class="px-4 py-3">
           <div class="action-group">
             <button
+              class="rounded-md p-1.5 text-content-muted transition-colors hover:bg-zinc-50 hover:text-content disabled:pointer-events-none disabled:opacity-40"
+              aria-label="Aumentar stock"
+              title="Aumentar stock"
+              @click="handleQuickIncrease(item)"
+            >
+              <AppIcon name="plus" size="sm" />
+            </button>
+            <button
+              class="rounded-md p-1.5 text-content-muted transition-colors hover:bg-zinc-50 hover:text-content disabled:pointer-events-none disabled:opacity-40"
+              aria-label="Disminuir stock"
+              title="Disminuir stock"
+              :disabled="item.currentStock === 0"
+              @click="handleQuickDecrease(item)"
+            >
+              <AppIcon name="minus" size="sm" />
+            </button>
+            <button
               class="rounded-md p-1.5 text-content-muted transition-colors hover:bg-zinc-50 hover:text-content"
               aria-label="Registrar uso"
               title="Registrar uso"
+              @click="openUsageModal(item)"
             >
               <AppIcon name="clipboard-list" size="sm" />
             </button>
@@ -179,6 +244,7 @@ const summaryStats = computed(() => [
               class="rounded-md p-1.5 text-content-muted transition-colors hover:bg-zinc-50 hover:text-content"
               aria-label="Editar"
               title="Editar"
+              @click="openEditModal(item)"
             >
               <AppIcon name="edit" size="sm" />
             </button>
@@ -195,7 +261,7 @@ const summaryStats = computed(() => [
 
     <!-- Results count -->
     <p class="text-body-sm text-content-muted">
-      Mostrando {{ store.filteredItems.length }} de {{ store.totalItems }} productos
+      Mostrando {{ store.filteredItems.length }} de {{ store.allItemsCount }} productos
     </p>
   </div>
 </template>

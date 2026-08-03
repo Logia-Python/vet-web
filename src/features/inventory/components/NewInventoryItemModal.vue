@@ -1,20 +1,24 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import BaseModal from '@/shared/components/ui/BaseModal.vue'
 import BaseButton from '@/shared/components/ui/BaseButton.vue'
 import BaseInput from '@/shared/components/ui/BaseInput.vue'
 import BaseSelect from '@/shared/components/ui/BaseSelect.vue'
-import type { InventoryCategory, InventoryStatus } from '../types'
+import type { InventoryCategory, InventoryItem } from '../types'
 
 interface Props {
   modelValue: boolean
+  editItem?: InventoryItem | null
 }
 
-defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  editItem: null,
+})
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
   confirm: [form: NewInventoryItemForm]
+  update: [id: string, form: NewInventoryItemForm]
 }>()
 
 interface NewInventoryItemForm {
@@ -24,7 +28,6 @@ interface NewInventoryItemForm {
   currentStock: number
   minStock: number
   unit: string
-  status: InventoryStatus | 'disponible'
   expiryDate: string
 }
 
@@ -35,7 +38,6 @@ const form = ref<NewInventoryItemForm>({
   currentStock: 0,
   minStock: 0,
   unit: 'unidades',
-  status: 'disponible',
   expiryDate: '',
 })
 
@@ -47,12 +49,6 @@ const categoryOptions = [
   { value: 'equipo', label: 'Equipo' },
 ]
 
-const statusOptions = [
-  { value: 'disponible', label: 'Disponible' },
-  { value: 'stock-bajo', label: 'Stock bajo' },
-  { value: 'agotado', label: 'Agotado' },
-]
-
 function resetForm() {
   form.value = {
     name: '',
@@ -61,13 +57,16 @@ function resetForm() {
     currentStock: 0,
     minStock: 0,
     unit: 'unidades',
-    status: 'disponible',
     expiryDate: '',
   }
 }
 
 function handleConfirm() {
-  emit('confirm', { ...form.value })
+  if (props.editItem) {
+    emit('update', props.editItem.id, { ...form.value })
+  } else {
+    emit('confirm', { ...form.value })
+  }
   resetForm()
   emit('update:modelValue', false)
 }
@@ -76,15 +75,28 @@ function handleClose() {
   resetForm()
   emit('update:modelValue', false)
 }
+
+watch(() => props.editItem, (item) => {
+  if (item) {
+    form.value = {
+      name: item.name,
+      category: item.category,
+      sku: item.sku,
+      currentStock: item.currentStock,
+      minStock: item.minStock,
+      unit: item.unit,
+      expiryDate: item.expiryDate || '',
+    }
+  }
+})
 </script>
 
 <template>
-  <BaseModal :model-value="modelValue" title="Agregar item" size="lg" @update:model-value="emit('update:modelValue', $event)">
+  <BaseModal :model-value="modelValue" :title="editItem ? 'Editar item' : 'Agregar item'" size="lg" @update:model-value="emit('update:modelValue', $event)">
     <form class="ui-form-grid" @submit.prevent="handleConfirm">
       <BaseInput v-model="form.name" label="Producto" placeholder="Ej: Amoxicilina 500mg" />
       <BaseInput v-model="form.sku" label="SKU" placeholder="Ej: MED-006" />
       <BaseSelect v-model="form.category" label="Categoría" :options="categoryOptions" />
-      <BaseSelect v-model="form.status" label="Estado" :options="statusOptions" />
       <BaseInput v-model="form.currentStock" label="Stock actual" type="number" />
       <BaseInput v-model="form.minStock" label="Stock mínimo" type="number" />
       <BaseInput v-model="form.unit" label="Unidad" placeholder="Ej: cápsulas" />
@@ -93,7 +105,7 @@ function handleClose() {
 
     <template #footer>
       <BaseButton variant="secondary" @click="handleClose">Cancelar</BaseButton>
-      <BaseButton variant="primary" @click="handleConfirm">Agregar item</BaseButton>
+      <BaseButton variant="primary" @click="handleConfirm">{{ editItem ? 'Guardar cambios' : 'Agregar item' }}</BaseButton>
     </template>
   </BaseModal>
 </template>

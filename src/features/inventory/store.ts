@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { InventoryItem, InventoryCategory } from './types'
+import type { InventoryItem, InventoryCategory, InventoryStatus } from './types'
 
 const MOCK_INVENTORY: InventoryItem[] = [
   {
@@ -92,20 +92,63 @@ export const useInventoryStore = defineStore('inventory', () => {
                      i.sku.toLowerCase().includes(searchQuery.value.toLowerCase()))
   })
 
-  const totalItems = computed(() => items.value.length)
-  const availableCount = computed(() => items.value.filter((i) => i.status === 'disponible').length)
-  const lowStockCount = computed(() => items.value.filter((i) => i.status === 'stock-bajo').length)
-  const outOfStockCount = computed(() => items.value.filter((i) => i.status === 'agotado').length)
+  const totalItems = computed(() => filteredItems.value.length)
+  const allItemsCount = computed(() => items.value.length)
+  const availableCount = computed(() => filteredItems.value.filter((i) => i.status === 'disponible').length)
+  const lowStockCount = computed(() => filteredItems.value.filter((i) => i.status === 'stock-bajo').length)
+  const outOfStockCount = computed(() => filteredItems.value.filter((i) => i.status === 'agotado').length)
 
-  function addItem(item: Omit<InventoryItem, 'id' | 'unitPrice' | 'supplier' | 'lastRestocked'>) {
+  function calculateStatus(currentStock: number, minStock: number): InventoryStatus {
+    if (currentStock === 0) return 'agotado'
+    if (currentStock <= minStock) return 'stock-bajo'
+    return 'disponible'
+  }
+
+  function addItem(item: Omit<InventoryItem, 'id' | 'unitPrice' | 'supplier' | 'lastRestocked' | 'status'>) {
     items.value.unshift({
       id: `inv-${Date.now()}`,
       unitPrice: 0,
       supplier: '-',
       lastRestocked: new Date().toISOString().slice(0, 10),
+      status: calculateStatus(item.currentStock, item.minStock),
       ...item,
       expiryDate: item.expiryDate || null,
     })
+  }
+
+  function updateItem(id: string, data: Omit<InventoryItem, 'id' | 'unitPrice' | 'supplier' | 'lastRestocked' | 'status'>) {
+    const index = items.value.findIndex((i) => i.id === id)
+    if (index === -1) return
+    items.value[index] = {
+      ...items.value[index],
+      ...data,
+      status: calculateStatus(data.currentStock, data.minStock),
+      expiryDate: data.expiryDate || null,
+    }
+  }
+
+  function useItem(id: string, quantity: number) {
+    const index = items.value.findIndex((i) => i.id === id)
+    if (index === -1 || quantity <= 0) return
+    const item = items.value[index]
+    const nextStock = Math.max(0, item.currentStock - quantity)
+    items.value[index] = {
+      ...item,
+      currentStock: nextStock,
+      status: calculateStatus(nextStock, item.minStock),
+    }
+  }
+
+  function restockItem(id: string, quantity: number) {
+    const index = items.value.findIndex((i) => i.id === id)
+    if (index === -1 || quantity <= 0) return
+    const item = items.value[index]
+    const nextStock = item.currentStock + quantity
+    items.value[index] = {
+      ...item,
+      currentStock: nextStock,
+      status: calculateStatus(nextStock, item.minStock),
+    }
   }
 
   return {
@@ -114,9 +157,13 @@ export const useInventoryStore = defineStore('inventory', () => {
     selectedCategory,
     filteredItems,
     totalItems,
+    allItemsCount,
     availableCount,
     lowStockCount,
     outOfStockCount,
     addItem,
+    updateItem,
+    useItem,
+    restockItem,
   }
 })
